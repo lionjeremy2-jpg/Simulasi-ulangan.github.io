@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulasi Ulangan SD SMP SMA</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf3ff;--paper:#fbfdff;--ink:#1b2a4a;--sub:#5d6c8c;--line:#c8dcf5;--red:#e5484d;--ok:#2f9e5e;--pen:#2f5bea;--hl:#ffd23f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--paper:#1c2438;--ink:#e9eefc;--sub:#9fb0d4;--line:#33425f;--pen:#7fa2ff;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Patrick Hand','Comic Sans MS',system-ui,sans-serif;font-size:19px;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+.paper{background:var(--paper);border:2px solid var(--line);border-left:5px solid var(--red);border-radius:6px;padding:18px 16px 20px 18px;background-image:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);background-position:0 8px}
+h1{margin:0 0 4px;font-size:32px;line-height:1.1;color:var(--pen)}
+h2{margin:18px 0 8px;font-size:22px}
+p{margin:0;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:#fff}
+select{font:inherit;width:100%;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+.btn{font:inherit;font-size:22px;width:100%;margin-top:18px;padding:12px;border:0;border-radius:12px;background:var(--pen);color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.hide{display:none!important}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.timer{background:var(--hl);color:#1b2a4a;border-radius:10px;padding:2px 12px;font-size:22px}
+.timer.low{background:var(--red);color:#fff}
+.q{font-size:24px;line-height:1.4;margin:10px 0 14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer}
+.opt.sel{border-color:var(--pen);background:var(--pen);color:#fff}
+.nav{display:flex;gap:10px}
+textarea{font:inherit;width:100%;min-height:150px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);margin-bottom:10px}textarea:focus-visible{outline:3px solid var(--hl)}
+.nav .btn{margin-top:6px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dot{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);font:inherit;font-size:16px;background:var(--paper);color:var(--ink);cursor:pointer;padding:0}
+.dot.done{background:var(--pen);border-color:var(--pen);color:#fff}
+.dot.now{outline:3px solid var(--hl)}
+.score{font-size:84px;text-align:center;color:var(--pen);line-height:1;margin:6px 0}
+.sum{text-align:center;color:var(--sub)}
+.rv{border-top:2px dashed var(--line);padding:10px 0}
+.rv b.ok{color:var(--ok)}.rv b.no{color:var(--red)}
+.rv small{display:block;color:var(--sub);font-size:17px}
+.row{display:flex;gap:12px}label{display:block;flex:1}
+input[type=number]{font:inherit;width:100%;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);margin-top:4px}
+.fb{border:2px dashed var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.no{background:var(--red);border-color:var(--red);color:#fff}
+.bar .chip{padding:2px 10px}
+.ls{border-top:2px dashed var(--line);padding:12px 0}.ls h3{margin:0 0 6px;font-size:24px;color:var(--pen)}.ls p{color:var(--ink);line-height:1.5;margin:0 0 8px}.ls .tip{background:var(--hl);color:#1b2a4a;border-radius:10px;padding:6px 10px}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="paper">
+
+<section id="setup">
+  <h1>Simulasi Ulangan</h1>
+  <p>Pilih kelas dan pelajaran, lalu kerjakan seperti ulangan sungguhan. Nilai muncul setelah selesai.</p>
+  <p style="margin-top:8px;font-size:16px">Susunan pelajaran mengikuti Kurikulum Merdeka TA 2026/2027: IPA dan IPS menjadi IPAS di SD kelas 3–6, dan Koding & KA (pilihan) mulai SD kelas 5. Soal uraian dinilai dari kata kunci: semua cocok = benar, setengah cocok = nilai setengah, selebihnya salah. Setiap kali mulai atau mengulang, soal dibuat ulang secara otomatis dan soal yang belum pernah muncul didahulukan.</p>
+  <h2>Kelas</h2>
+  <div class="chips" id="grades"></div>
+  <h2>Pelajaran</h2>
+  <select id="subj" aria-label="Pelajaran"></select>
+  <h2>Tingkat kesulitan</h2>
+  <div class="chips" id="diff"></div>
+  <p style="font-size:16px;margin-top:6px">Mudah memakai materi satu jenjang di bawah kelasmu, sulit satu jenjang di atasnya.</p>
+  <h2>Jumlah soal</h2>
+  <div class="row"><label>Pilihan ganda <input id="nPG" type="number" min="0" max="40" value="10"></label><label>Uraian <input id="nUR" type="number" min="0" max="15" value="0"></label></div>
+  <h2>Timer</h2>
+  <div class="chips" id="tmode"></div>
+  <label id="tminw" class="hide" style="margin-top:8px">Total waktu (menit) <input id="tmin" type="number" min="1" max="180" value="15"></label>
+  <h2>Cek jawaban saat ujian</h2>
+  <div class="chips" id="chk"></div>
+  <h2>Suara</h2>
+  <div class="chips" id="snd"></div>
+  <h2>Soal dari teks materi (offline)</h2>
+  <p style="font-size:16px">Tempel teks dari buku atau catatanmu. Di HP, teks di dalam foto bisa disalin lewat Google Lens atau Teks Langsung (Live Text), lalu ditempel di sini.</p>
+  <textarea id="mtext" placeholder="Tempel materi di sini…" style="min-height:120px;margin-top:6px"></textarea>
+  <button class="btn" id="tgo" type="button" style="margin-top:0">Buat soal dari teks</button>
+  <p id="tmsg" style="margin-top:6px;font-size:16px"></p>
+  <h2>Soal dari foto materi (online)</h2>
+  <button class="btn alt" id="pup" type="button" style="margin-top:0">📁 Upload foto materi</button>
+  <button class="btn alt" id="pcam" type="button" style="margin-top:8px">📷 Ambil foto dengan kamera</button>
+  <input id="photo" type="file" accept="image/*" multiple hidden>
+  <input id="photoCam" type="file" accept="image/*" capture="environment" hidden>
+  <div id="pprev" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+  <button class="btn hide" id="pgo" type="button" style="margin-top:8px">Buat soal dari foto ini</button>
+  <p id="pmsg" style="margin-top:6px;font-size:16px"></p>
+  <button class="btn" id="start">Mulai ulangan</button>
+  <button class="btn alt" id="learn">Belajar materi dulu</button>
+</section>
+
+<section id="study" class="hide">
+  <h1 id="sth"></h1>
+  <div id="stb"></div>
+  <button class="btn" id="stq">Latihan soal</button>
+  <button class="btn alt" id="stb2">Kembali</button>
+</section>
+
+<section id="quiz" class="hide">
+  <div class="bar"><span id="info"></span><span><button class="chip" id="pause">Jeda</button> <span class="timer" id="time">00:00</span></span></div>
+  <div id="qbody">
+  <div class="q" id="qt"></div>
+  <div id="opts"></div>
+  <button class="btn alt hide" id="chkb" style="margin-top:0;margin-bottom:10px;font-size:19px">Cek jawaban</button>
+  <div id="fb" class="fb hide"></div>
+  <div class="nav">
+    <button class="btn alt" id="prev">Sebelumnya</button>
+    <button class="btn" id="next">Lanjut</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<section id="res" class="hide">
+  <h1>Hasil ulangan</h1>
+  <div class="score" id="sc"></div>
+  <div class="sum" id="sm"></div>
+  <div id="rv"></div>
+  <button class="btn" id="again">Ulangi</button>
+  <button class="btn alt" id="home">Pilih kelas lain</button>
+</section>
+
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var G=['SD 1','SD 2','SD 3','SD 4','SD 5','SD 6','SMP 1','SMP 2','SMP 3','SMA 1','SMA 2','SMA 3'];
+var S=[['all','Campuran semua pelajaran'],['ipa','IPA (IPAS di SD)',2],['ips','IPS (IPAS di SD)',2],['pan','Pendidikan Pancasila'],['mat','Matematika'],['ing','Bahasa Inggris'],['jaw','Bahasa Jawa'],['ind','Bahasa Indonesia'],['sbd','Seni dan Budaya'],['ola','PJOK (Olahraga)'],['inf','Informatika / Koding & KA',4],['kat','Pendidikan Agama Katolik'],['kri','Pendidikan Agama Kristen']];
+/* Format: soal|jawaban benar|salah|salah|salah ; tiap tingkat: SD1-3, SD4-6, SMP, SMA */
+var B={
+ipa:['Hewan yang berkembang biak dengan bertelur adalah…|Ayam|Kucing|Sapi|Kambing;Alat indra untuk melihat adalah…|Mata|Telinga|Hidung|Lidah;Air membeku pada suhu…|0°C|50°C|100°C|25°C',
+'Proses tumbuhan membuat makanan disebut…|Fotosintesis|Respirasi|Evaporasi|Kondensasi;Planet terdekat dari Matahari adalah…|Merkurius|Venus|Bumi|Mars;Sumber energi utama di Bumi adalah…|Matahari|Bulan|Angin|Batu bara',
+'Satuan gaya dalam SI adalah…|Newton|Joule|Watt|Pascal;Organel penghasil energi dalam sel adalah…|Mitokondria|Ribosom|Nukleus|Vakuola;Rumus kimia air adalah…|H2O|CO2|O2|NaCl',
+'Hukum Newton II dirumuskan…|F = m·a|F = m/a|F = a/m|F = m+a;Pembawa sifat keturunan adalah…|DNA|ATP|Lipid|Glukosa;Larutan asam memiliki pH…|kurang dari 7|sama dengan 7|lebih dari 7|sama dengan 14'],
+ips:['Bendera Indonesia berwarna…|Merah putih|Putih merah|Merah biru|Kuning hijau;Lambang sila pertama Pancasila adalah…|Bintang|Rantai|Pohon beringin|Kepala banteng;Tempat kita belajar adalah…|Sekolah|Pasar|Rumah sakit|Terminal',
+'Proklamasi kemerdekaan Indonesia dibacakan tahun…|1945|1928|1965|1950;Sumpah Pemuda terjadi tahun…|1928|1945|1908|1966;Benua terluas di dunia adalah…|Asia|Afrika|Eropa|Australia',
+'Kegiatan menggunakan barang dan jasa disebut…|Konsumsi|Produksi|Distribusi|Investasi;Perang Diponegoro terjadi pada…|1825–1830|1908–1912|1945–1949|1596–1602;Indonesia terletak di antara dua benua, yaitu…|Asia dan Australia|Asia dan Afrika|Eropa dan Asia|Amerika dan Australia',
+'Jika harga naik, jumlah barang yang diminta cenderung…|Turun|Naik|Tetap|Nol;Konferensi Asia Afrika 1955 diadakan di…|Bandung|Jakarta|Yogyakarta|Surabaya;Interaksi sosial dengan tujuan yang sama disebut…|Kerja sama|Konflik|Persaingan|Pertentangan'],
+ing:['Warna merah dalam bahasa Inggris adalah…|Red|Blue|Green|Yellow;Kucing dalam bahasa Inggris adalah…|Cat|Dog|Cow|Duck;Angka five artinya…|5|3|7|9',
+'She ___ to school every day.|goes|go|going|gone;Lawan kata big adalah…|small|tall|fat|long;Hari setelah Monday adalah…|Tuesday|Sunday|Friday|Wednesday',
+'Past tense dari eat adalah…|ate|eaten|eating|eats;They ___ playing football now.|are|is|am|was;Bentuk jamak dari child adalah…|children|childs|childes|childrens',
+'If I ___ rich, I would travel the world.|were|am|will be|have been;The letter ___ by him yesterday.|was written|wrote|is written|has write;Sinonim dari happy adalah…|joyful|sad|angry|tired'],
+jaw:['Banyu tegese…|Air|Api|Angin|Lemah;Mangan tegese…|Makan|Minum|Turu|Mlaku;Telu tegese angka…|3|2|4|5',
+'Aksara Jawa diarani…|Hanacaraka|Pallawa|Latin|Kawi;Krama inggil kanggo wong tuwa saka mangan yaiku…|dhahar|nedha|mamah|maem;Wayang kulit asale saka pulau…|Jawa|Sumatra|Kalimantan|Papua',
+'Tembung kosok balen dhuwur yaiku…|andhap|cendhek|gedhe|ciut;Parikan kuwi sejenis…|Pantun Jawa|Puisi bebas|Dongeng|Drama;Tembang macapat sing kaping pisan yaiku…|Maskumambang|Pocung|Mijil|Kinanthi',
+'Tembang macapat sing pungkasan yaiku…|Pocung|Mijil|Dhandhanggula|Sinom;Serat Wedhatama ditulis dening…|Mangkunegara IV|Ranggawarsita|Sultan Agung|Hamengkubuwana I;Ragam basa Jawa sing paling alus yaiku…|Krama alus|Ngoko lugu|Ngoko alus|Madya'],
+ind:['Huruf vokal adalah…|a, i, u, e, o|b, c, d|k, l, m|s, t, p;Lawan kata panas adalah…|Dingin|Hangat|Basah|Kering;Kata baku yang benar adalah…|Apotek|Apotik|Apoteg|Apotekk',
+'Kalimat tanya diakhiri tanda…|?|.|!|,;Sinonim pandai adalah…|Pintar|Bodoh|Malas|Lambat;Kata baca dengan awalan me- menjadi…|membaca|mebaca|mambaca|bamaca',
+'Majas yang membandingkan memakai kata seperti adalah…|Simile|Hiperbola|Metafora|Personifikasi;Gagasan utama paragraf disebut…|Ide pokok|Kesimpulan|Judul|Ilustrasi;Kata berlari termasuk…|Kata kerja|Kata sifat|Kata benda|Kata depan',
+'Teks yang bertujuan memengaruhi pembaca adalah…|Persuasi|Narasi|Deskripsi|Prosedur;Struktur teks eksposisi adalah…|Tesis, argumentasi, penegasan ulang|Orientasi, komplikasi, resolusi|Tujuan, langkah|Judul, isi;Karya ilmiah menggunakan bahasa…|Baku|Gaul|Daerah|Asing'],
+sbd:['Alat musik yang dipukul adalah…|Drum|Seruling|Gitar|Biola;Warna primer adalah…|Merah, kuning, biru|Hijau, ungu|Hitam, putih|Pink, oranye;Tari Kecak berasal dari…|Bali|Aceh|Papua|Jawa',
+'Rumah adat Minangkabau adalah…|Rumah Gadang|Joglo|Honai|Tongkonan;Angklung berasal dari…|Jawa Barat|Bali|Aceh|Papua;Kain bermotif dengan lilin malam disebut…|Batik|Tenun|Sulam|Rajut',
+'Tangga nada diatonis terdiri dari…|7 nada|5 nada|8 nada|12 nada;Teknik menggambar dengan titik-titik disebut…|Pointilis|Arsir|Gradasi|Plakat;Contoh seni rupa tiga dimensi adalah…|Patung|Lukisan|Gambar|Poster',
+'Aliran lukis yang menampilkan objek seperti aslinya adalah…|Realisme|Kubisme|Abstrak|Surealisme;Raden Saleh beraliran…|Romantisme|Kubisme|Pop art|Dadaisme;Tempo musik yang cepat disebut…|Allegro|Adagio|Andante|Largo'],
+ola:['Olahraga memakai bola dan keranjang adalah…|Basket|Renang|Lari|Senam;Sebelum olahraga kita perlu…|Pemanasan|Tidur|Makan banyak|Mandi;Berlari termasuk gerak…|Lokomotor|Non-lokomotor|Manipulatif|Statis',
+'Jumlah pemain sepak bola dalam satu tim di lapangan adalah…|11|9|7|5;Lari jarak pendek disebut…|Sprint|Maraton|Estafet|Lompat;Lompat jauh bertumpu pada…|Satu kaki|Dua tangan|Kepala|Perut',
+'Pemain bola voli satu tim di lapangan berjumlah…|6|5|7|11;Gaya renang tercepat adalah…|Gaya bebas|Gaya dada|Gaya punggung|Gaya kupu-kupu;Kemampuan jantung dan paru bekerja lama disebut…|Daya tahan|Kelentukan|Kekuatan|Kecepatan',
+'Rumus denyut nadi maksimal adalah…|220 − usia|200 − usia|180 − usia|250 − usia;Prinsip latihan dengan menambah beban bertahap disebut…|Overload|Reversibility|Specificity|Recovery;PHBS singkatan dari Perilaku Hidup…|Bersih dan Sehat|Baik dan Sopan|Berat dan Sedang|Benar dan Sah'],
+inf:['Urutan langkah menyelesaikan tugas disebut…|Algoritma|Printer|Layar|Kabel;Alat untuk mengetik di komputer adalah…|Keyboard|Mouse|Monitor|Speaker;Kecerdasan artifisial sering disingkat…|AI|IT|PC|TV',
+'Bagian program yang mengulang perintah disebut…|Perulangan|Variabel|Kabel|Layar;Program yang memakai jika … maka … memakai konsep…|Percabangan|Perulangan|Printer|Memori;Tempat menyimpan nilai dalam program disebut…|Variabel|Monitor|Mouse|Kabel',
+'Urutan langkah menyelesaikan masalah disebut…|Algoritma|Hardware|Browser|Cache;1 byte sama dengan…|8 bit|4 bit|16 bit|2 bit;WWW singkatan dari…|World Wide Web|World Web Wide|Wide World Web|Web World Wide',
+'Bilangan biner 101 sama dengan desimal…|5|3|6|7;HTML adalah bahasa untuk…|Menyusun halaman web|Menghitung|Merekam suara|Mengunci file;Pengulangan dalam pemrograman disebut…|Loop|Variabel|Konstanta|Fungsi'],
+kat:['Kita berdoa dengan membuat tanda…|Salib|Bintang|Hati|Bulan;Bunda Yesus bernama…|Maria|Marta|Elisabet|Hana;Allah menciptakan langit dan bumi dalam…|Enam hari|Tiga hari|Satu hari|Sepuluh hari',
+'Kitab Suci umat Kristiani disebut…|Alkitab|Quran|Weda|Tripitaka;Doa yang diajarkan Yesus adalah…|Bapa Kami|Salam Maria|Kemuliaan|Aku Percaya;Hari raya kelahiran Yesus adalah…|Natal|Paskah|Pentakosta|Kenaikan',
+'Jumlah sakramen dalam Gereja Katolik adalah…|7|5|12|3;Pemimpin tertinggi Gereja Katolik adalah…|Paus|Uskup|Pastor|Diakon;Musa menerima Sepuluh Perintah Allah di…|Gunung Sinai|Gunung Zaitun|Gunung Tabor|Gunung Nebo',
+'Konsili Vatikan II berlangsung pada…|1962–1965|1545–1563|325|1870;Ajaran sosial Gereja menekankan…|Martabat manusia|Kekayaan|Kekuasaan|Persaingan;Ensiklik Laudato Si’ membahas…|Lingkungan hidup|Ekonomi pasar|Perang|Liturgi'],
+kri:['Yesus lahir di…|Betlehem|Nazaret|Yerusalem|Mesir;Doa biasanya diakhiri dengan kata…|Amin|Halo|Selesai|Sip;Nuh membangun…|Bahtera|Menara|Kuil|Rumah',
+'Alkitab terdiri dari…|Perjanjian Lama dan Baru|Satu kitab saja|Tiga perjanjian|Empat kitab;Murid Yesus berjumlah…|12|7|10|3;Daud mengalahkan…|Goliat|Simson|Saul|Firaun',
+'Kitab pertama dalam Alkitab adalah…|Kejadian|Keluaran|Mazmur|Matius;Buah Roh antara lain…|Kasih|Iri hati|Amarah|Kesombongan;Nama Paulus semula adalah…|Saulus|Simon|Petrus|Barnabas',
+'Reformasi Gereja dipelopori oleh…|Martin Luther|Yohanes Paulus|Agustinus|Fransiskus;Reformasi dimulai dengan 95 dalil pada tahun…|1517|1054|1648|1789;Perjanjian Baru terdiri dari…|27 kitab|39 kitab|66 kitab|12 kitab']
+};
+/* Uraian: soal|kata kunci (pisah koma, alternatif pakai /)|contoh jawaban ; satu soal per tingkat */
+var U={
+ipa:['Mengapa kita perlu makan makanan bergizi?|tumbuh/kuat,sehat/tenaga/energi|Agar tubuh tumbuh, kuat, sehat, dan punya tenaga.','Jelaskan proses fotosintesis!|cahaya/matahari,klorofil/daun,oksigen,glukosa/gula/makanan|Tumbuhan menyerap cahaya matahari dengan klorofil di daun, memakai air dan karbon dioksida, lalu menghasilkan glukosa dan oksigen.','Jelaskan perbedaan sel hewan dan sel tumbuhan!|dinding sel,kloroplas,vakuola|Sel tumbuhan punya dinding sel, kloroplas, dan vakuola besar, sedangkan sel hewan tidak.','Jelaskan bunyi Hukum Newton I!|diam,gerak lurus/bergerak lurus,gaya nol/resultan|Benda diam tetap diam dan benda bergerak lurus beraturan tetap bergerak jika resultan gaya sama dengan nol.'],
+ips:['Sebutkan satu hak dan satu kewajibanmu di sekolah!|belajar/pelajaran/pendidikan,taat/tertib/disiplin/patuh/peraturan|Hak: mendapat pelajaran. Kewajiban: menaati peraturan sekolah.','Mengapa Sumpah Pemuda penting bagi bangsa Indonesia?|satu/bersatu/persatuan,bangsa/tanah air/bahasa|Sumpah Pemuda menyatukan pemuda dari berbagai daerah dengan satu tanah air, satu bangsa, dan satu bahasa.','Jelaskan arti kelangkaan dalam ekonomi!|terbatas,kebutuhan/keinginan,tidak terbatas/tak terbatas|Kelangkaan terjadi karena sumber daya terbatas, sedangkan kebutuhan manusia tidak terbatas.','Jelaskan dua penyebab terjadinya konflik sosial!|perbedaan,kepentingan/budaya/ekonomi/agama|Konflik terjadi karena perbedaan kepentingan, budaya, atau ketimpangan ekonomi.'],
+ing:['Write your name and your age in English!|my name,i am|My name is Budi. I am seven years old.','Tulis 2 kalimat tentang kegiatanmu setiap hari dalam bahasa Inggris!|every day/every morning/usually/always/each day,go/get/play/eat/study/wake/read|I get up at six every day. I go to school at seven.','Ubah ke past tense: She goes to school.|went|She went to school.','Ubah ke passive voice: Rina wrote the letter.|was written,by rina|The letter was written by Rina.'],
+jaw:['Terjemahna nganggo basa Jawa ngoko: Saya makan nasi.|aku,mangan,sega/nasi|Aku mangan sega.','Jelasna apa kang diarani basa krama!|basa,alus/andhap/sopan,wong tuwa/dihormati|Basa krama yaiku basa Jawa kang alus lan sopan, kanggo wong tuwa utawa wong kang dihormati.','Jelasna apa kang diarani tembang macapat!|tembang,guru/aturan/pada/gatra|Tembang macapat yaiku tembang Jawa kang kaiket aturan guru gatra, guru wilangan, lan guru lagu.','Jelasna pentinge nguri-uri basa lan budaya Jawa!|lestari/njaga/nguri/ngreksa/ora ilang,budaya/identitas/bangsa|Basa lan budaya Jawa kudu dilestarekake supaya ora ilang lan dadi identitas bangsa.'],
+ind:['Tulis satu kalimat tentang keluargamu!|ayah/ibu/adik/kakak/keluarga|Keluargaku terdiri dari ayah, ibu, dan adik.','Apa perbedaan kalimat tanya dan kalimat perintah?|tanya,perintah/menyuruh,jawaban/?|Kalimat tanya meminta jawaban dan diakhiri tanda tanya, kalimat perintah menyuruh orang melakukan sesuatu.','Apa yang dimaksud majas hiperbola?|berlebih/melebih,gaya bahasa/kata|Hiperbola adalah gaya bahasa yang melebih-lebihkan, misalnya “suaranya menggelegar membelah langit”.','Jelaskan ciri-ciri teks eksposisi!|gagasan/pendapat/ide,fakta/data/argumen,tesis|Teks eksposisi memaparkan gagasan disertai fakta dan argumen, dengan struktur tesis, argumentasi, dan penegasan ulang.'],
+sbd:['Sebutkan tiga warna primer!|merah,kuning,biru|Merah, kuning, dan biru.','Jelaskan apa itu batik dan dari mana asalnya!|kain,motif/lilin/malam,indonesia/jawa|Batik adalah kain bermotif yang dibuat dengan lilin malam, warisan budaya Indonesia.','Sebutkan tiga unsur seni rupa!|garis,warna,bentuk/bidang/tekstur/ruang|Unsur seni rupa antara lain garis, warna, bentuk, bidang, tekstur, dan ruang.','Jelaskan perbedaan seni rupa murni dan terapan!|murni,terapan,keindahan/estetika/guna/fungsi|Seni murni dibuat untuk keindahan semata, sedangkan seni terapan juga memiliki nilai guna.'],
+ola:['Mengapa kita harus berolahraga?|sehat,kuat/bugar/tubuh|Agar tubuh sehat, kuat, dan bugar.','Mengapa pemanasan penting sebelum olahraga?|cedera,otot|Pemanasan menyiapkan otot dan mencegah cedera.','Jelaskan teknik dasar passing bawah dalam bola voli!|lengan/tangan,bola,rapat/lurus/pantul|Passing bawah dilakukan dengan kedua lengan rapat dan lurus untuk memantulkan bola ke atas.','Jelaskan prinsip FITT dalam latihan!|frekuensi,intensitas,waktu/durasi,tipe/jenis|FITT: frekuensi, intensitas, waktu (durasi), dan tipe latihan.'],
+inf:['Apa yang dimaksud dengan algoritma?|langkah,urut/masalah/tugas|Algoritma adalah urutan langkah untuk menyelesaikan masalah.','Jelaskan apa itu perulangan dalam koding dan manfaatnya!|ulang/berulang,perintah/kode,singkat/efisien/mudah/cepat|Perulangan menjalankan perintah berulang kali sehingga kode lebih singkat dan efisien.','Jelaskan perbedaan hardware dan software!|hardware/perangkat keras,software/perangkat lunak,fisik/program|Hardware adalah perangkat keras berwujud fisik, software adalah perangkat lunak berupa program.','Jelaskan apa itu kecerdasan artifisial dan beri satu contohnya!|mesin/komputer,manusia/belajar/cerdas|AI adalah kemampuan mesin meniru kecerdasan manusia, misalnya asisten suara atau rekomendasi video.'],
+kat:['Siapakah Bunda Yesus? Ceritakan singkat!|maria,yesus|Bunda Yesus adalah Maria, yang mengandung dan melahirkan Yesus.','Mengapa kita merayakan Natal?|yesus,lahir|Natal merayakan kelahiran Yesus Kristus, Penyelamat dunia.','Jelaskan arti sakramen Ekaristi!|tubuh,darah,roti/anggur|Ekaristi adalah perayaan Tubuh dan Darah Kristus dalam rupa roti dan anggur.','Jelaskan makna ajaran sosial Gereja tentang martabat manusia!|citra/gambar,allah/tuhan,hormat/hak/lindung|Setiap manusia diciptakan menurut citra Allah sehingga harus dihormati dan dilindungi haknya.'],
+kri:['Ceritakan secara singkat kelahiran Yesus!|betlehem,maria/yusuf,palungan/kandang/gembala|Yesus lahir di Betlehem dari Maria dan dibaringkan di palungan.','Mengapa kita perlu berdoa?|tuhan/allah,bersyukur/memohon/minta/berbicara/berkomunikasi|Doa adalah cara berbicara dengan Tuhan: bersyukur dan memohon pertolongan.','Sebutkan buah Roh dan artinya bagi kehidupan!|kasih,sukacita/damai/sabar/murah hati/kebaikan/kesetiaan/lemah lembut/penguasaan diri|Contoh buah Roh: kasih, sukacita, damai sejahtera yang tampak dalam perilaku.','Jelaskan apa itu Reformasi Gereja!|luther,1517,gereja/dalil|Reformasi Gereja adalah gerakan pembaruan yang dimulai Martin Luther tahun 1517 dengan 95 dalil.']
+};
+/* Generator soal otomatis dari pasangan fakta: mapel|tingkat min|tingkat maks|templat|a~b;a~b (b = jawaban benar) */
+var F=[
+'ipa|0|0|Alat indra untuk {a} adalah…|melihat~Mata;mendengar~Telinga;mencium~Hidung;merasakan rasa~Lidah;meraba~Kulit',
+'ipa|1|1|Organ tubuh yang berfungsi untuk {a} adalah…|memompa darah~Jantung;bernapas~Paru-paru;mencerna makanan~Lambung;menyaring darah~Ginjal;mengatur tubuh dan berpikir~Otak',
+'ipa|2|2|Rumus kimia {a} adalah…|air~H2O;karbon dioksida~CO2;oksigen~O2;garam dapur~NaCl;metana~CH4;amonia~NH3',
+'ipa|2|3|Satuan SI untuk {a} adalah…|gaya~Newton;energi~Joule;daya~Watt;tekanan~Pascal;frekuensi~Hertz;hambatan listrik~Ohm;kuat arus~Ampere',
+'ipa|3|3|Ilmuwan yang terkenal dengan {a} adalah…|teori gravitasi~Newton;teori relativitas~Einstein;tabel periodik~Mendeleev;teori evolusi~Darwin;hukum pewarisan sifat~Mendel',
+'ips|0|1|Lambang sila ke-{a} Pancasila adalah…|1~Bintang;2~Rantai;3~Pohon beringin;4~Kepala banteng;5~Padi dan kapas',
+'ips|1|1|Ibu kota provinsi {a} adalah…|Jawa Barat~Bandung;Jawa Tengah~Semarang;Jawa Timur~Surabaya;Sumatera Utara~Medan;Bali~Denpasar;Sulawesi Selatan~Makassar;Aceh~Banda Aceh;Sumatera Barat~Padang;Papua~Jayapura',
+'ips|2|2|Ibu kota negara {a} adalah…|Jepang~Tokyo;Thailand~Bangkok;Malaysia~Kuala Lumpur;Prancis~Paris;Mesir~Kairo;Australia~Canberra;Korea Selatan~Seoul;Inggris~London;Jerman~Berlin',
+'ips|1|3|Tokoh yang dikenal sebagai {a} adalah…|presiden pertama RI~Soekarno;wakil presiden pertama RI~Mohammad Hatta;pelopor emansipasi wanita~R.A. Kartini;pemimpin Perang Jawa 1825~Pangeran Diponegoro;pemimpin perang rakyat Aceh~Cut Nyak Dien;pendiri Taman Siswa~Ki Hajar Dewantara',
+'ing|0|0|Bahasa Inggris dari {a} adalah…|kucing~Cat;anjing~Dog;burung~Bird;ikan~Fish;apel~Apple;buku~Book;meja~Table;merah~Red;biru~Blue;hijau~Green',
+'ing|0|0|Angka {a} dalam bahasa Inggris adalah…|7~Seven;8~Eight;9~Nine;12~Twelve;15~Fifteen;20~Twenty',
+'ing|1|1|Lawan kata {a} adalah…|big~small;hot~cold;fast~slow;happy~sad;old~young;hard~soft;tall~short;clean~dirty',
+'ing|2|2|Bentuk past tense dari {a} adalah…|go~went;eat~ate;see~saw;buy~bought;write~wrote;take~took;run~ran;come~came',
+'ing|3|3|Sinonim dari {a} adalah…|big~large;smart~intelligent;begin~start;buy~purchase;tired~exhausted;quick~rapid;choose~select',
+'jaw|0|1|{a} tegese…|Mangan~Makan;Ngombe~Minum;Turu~Tidur;Mlaku~Berjalan;Omah~Rumah;Pitik~Ayam;Sega~Nasi;Kebo~Kerbau;Suket~Rumput',
+'jaw|0|1|{a} tegese angka…|Siji~1;Loro~2;Telu~3;Papat~4;Lima~5;Enem~6;Pitu~7;Wolu~8;Sanga~9;Sepuluh~10',
+'jaw|1|3|Basa krama saka {a} yaiku…|omah~griya;sega~sekul;mangan~nedha;ora~mboten;iya~inggih;aku~kula;kowe~panjenengan',
+'ind|0|1|Lawan kata {a} adalah…|panas~dingin;besar~kecil;tinggi~rendah;cepat~lambat;terang~gelap;kasar~halus;jauh~dekat;siang~malam',
+'ind|1|2|Sinonim {a} adalah…|pandai~pintar;indah~elok;rumah~kediaman;sedih~pilu;takut~gentar;marah~murka;kuat~tangguh',
+'ind|2|3|Arti peribahasa {a} adalah…|Air beriak tanda tak dalam~Orang yang banyak bicara biasanya kurang ilmu;Berat sama dipikul ringan sama dijinjing~Bekerja sama dalam suka dan duka;Sekali merengkuh dayung dua tiga pulau terlampaui~Sekali bekerja beberapa tujuan tercapai;Tong kosong nyaring bunyinya~Orang bodoh biasanya banyak bicara',
+'sbd|0|1|{a} berasal dari daerah…|Angklung~Jawa Barat;Sasando~Nusa Tenggara Timur;Kolintang~Sulawesi Utara;Tifa~Papua;Gamelan~Jawa;Saluang~Sumatera Barat',
+'sbd|0|1|Rumah adat {a} berasal dari…|Rumah Gadang~Sumatera Barat;Joglo~Jawa Tengah;Honai~Papua;Tongkonan~Sulawesi Selatan;Rumah Betang~Kalimantan',
+'sbd|1|2|Tari {a} berasal dari…|Saman~Aceh;Jaipong~Jawa Barat;Piring~Sumatera Barat;Kecak~Bali;Cakalele~Maluku;Reog~Ponorogo',
+'sbd|2|3|Istilah musik {a} berarti…|Allegro~cepat;Adagio~lambat;Forte~keras;Piano~lembut;Crescendo~makin keras;Staccato~putus-putus',
+'ola|0|1|Alat yang dipakai dalam olahraga {a} adalah…|bulu tangkis~Raket dan kok;tenis meja~Bet dan bola kecil;bola basket~Bola dan ring;bola voli~Bola dan net;lari estafet~Tongkat estafet',
+'ola|1|2|Jumlah pemain {a} dalam satu tim di lapangan adalah…|sepak bola~11;bola voli~6;bola basket~5;futsal~5;bulu tangkis ganda~2',
+'ola|1|3|Zat gizi {a} berfungsi sebagai…|karbohidrat~sumber energi utama;protein~pembangun dan pemeliharaan sel;lemak~cadangan energi;vitamin~membantu fungsi tubuh;air~melarutkan dan mengangkut zat',
+'inf|0|2|Perangkat {a} berfungsi untuk…|keyboard~memasukkan teks;mouse~menunjuk di layar;monitor~menampilkan gambar;printer~mencetak dokumen;speaker~mengeluarkan suara;scanner~memindai dokumen',
+'inf|2|3|Kepanjangan dari {a} adalah…|HTML~HyperText Markup Language;CPU~Central Processing Unit;RAM~Random Access Memory;URL~Uniform Resource Locator;USB~Universal Serial Bus;AI~Artificial Intelligence',
+'kat,kri|0|3|Tokoh Alkitab {a} dikenal karena…|Nuh~membuat bahtera;Musa~memimpin bangsa Israel keluar dari Mesir;Daud~mengalahkan Goliat;Yunus~ditelan ikan besar;Abraham~disebut bapa orang beriman;Yusuf~dijual saudara-saudaranya ke Mesir',
+'kat,kri|1|3|Hari raya {a} memperingati…|Natal~kelahiran Yesus;Paskah~kebangkitan Yesus;Pentakosta~turunnya Roh Kudus;Jumat Agung~wafat Yesus di salib;Kenaikan Tuhan~Yesus naik ke surga'
+];
+var FS=F.map(function(s){var a=s.split('|');return {k:a[0].split(','),lo:+a[1],hi:+a[2],t:a[3],p:a[4].split(';').map(function(x){return x.split('~')})}});
+(function(){var p=[];for(var n=5;n<=30;n++)p.push([n.toString(2),String(n)]);FS.push({k:['inf'],lo:3,hi:3,t:'Bilangan biner {a} sama dengan desimal…',p:p})})();
+function facts(k,x,n,u){
+  var sets=FS.filter(function(f){return f.k.indexOf(k)>=0&&x>=f.lo&&x<=f.hi});
+  if(!sets.length)return [];
+  var out=[],seen={},c=0;
+  while(out.length<n&&c++<n*6){
+    var f=sets[r(sets.length)],p=f.p[r(f.p.length)];
+    if(u&&p[1].length>22)continue;
+    var q=f.t.replace('{a}',p[0]);
+    if(seen[q])continue;seen[q]=1;
+    if(u){out.push({e:1,q:'Isilah: '+q,kw:[p[1]],m:'Jawaban: '+p[1],u:''})}
+    else{var d=[];shuf(f.p.map(function(y){return y[1]})).forEach(function(v){if(v!==p[1]&&d.indexOf(v)<0)d.push(v)});out.push({q:q,o:[p[1]].concat(d.slice(0,3))})}
+  }
+  return out;
+}
+/* Riwayat soal yang pernah muncul, supaya soal baru didahulukan */
+var hist={};try{hist=JSON.parse(localStorage.getItem('seenQ')||'{}')}catch(e){}
+function past(q){return !!hist[q]}
+function remember(){qs.forEach(function(x){hist[x.q]=1});try{if(Object.keys(hist).length>3000)hist={};localStorage.setItem('seenQ',JSON.stringify(hist))}catch(e){}}
+function fresh(a){a=shuf(a.slice());return a.filter(function(x){return !past(x.q)}).concat(a.filter(function(x){return past(x.q)}))}
+/* Materi belajar: judul|penjelasan|contoh|tips ; satu per tingkat (SD1-3, SD4-6, SMP, SMA) */
+var L={
+ipa:['Alat Indra dan Cara Kerjanya|Tubuh kita punya lima alat indra: mata untuk melihat, telinga untuk mendengar, hidung untuk mencium, lidah untuk merasakan, dan kulit untuk meraba.|Saat mencium bau kue, hidungmu sedang bekerja.|Jaga alat indra tetap bersih dan jangan dikorek.',
+'Fotosintesis: Cara Tumbuhan Membuat Makanan|Daun hijau menyerap cahaya matahari. Bersama air dan karbon dioksida, tumbuhan membuat gula sebagai makanan dan melepas oksigen yang kita hirup.|Tanaman di tempat gelap lama-lama layu karena tidak mendapat cahaya.|Air + CO2 + cahaya = gula + oksigen.',
+'Sel, Unit Terkecil Makhluk Hidup|Semua makhluk hidup tersusun dari sel. Sel tumbuhan punya dinding sel dan kloroplas, sel hewan tidak. Mitokondria adalah pembangkit energi sel.|Daun berwarna hijau karena selnya punya kloroplas.|Mitokondria = pembangkit tenaga sel.',
+'Hukum Newton|Hukum I: benda diam atau bergerak lurus tetap begitu jika tidak ada gaya total. Hukum II: F = m × a, makin besar massa makin sulit dipercepat. Hukum III: setiap aksi punya reaksi sama besar dan berlawanan arah.|Saat mendorong dinding, dinding mendorongmu kembali.|Rumus penting: F = m·a.'],
+ips:['Pancasila dan Lambangnya|Pancasila adalah dasar negara kita. Ada lima sila dan tiap sila punya lambang masing-masing.|Sila pertama berlambang bintang, artinya percaya kepada Tuhan.|Hafalkan urutannya: bintang, rantai, beringin, banteng, padi dan kapas.',
+'Sumpah Pemuda dan Proklamasi|Sumpah Pemuda (1928) menyatukan pemuda dari berbagai daerah: satu tanah air, satu bangsa, satu bahasa. Indonesia merdeka lewat proklamasi 17 Agustus 1945 oleh Soekarno dan Hatta.|Bahasa Indonesia dipakai bersama sejak Sumpah Pemuda.|1928 Sumpah Pemuda, 1945 Merdeka.',
+'Kegiatan Ekonomi|Ada tiga kegiatan ekonomi: produksi (membuat barang), distribusi (menyalurkan barang), dan konsumsi (memakai barang). Kebutuhan manusia tak terbatas sedangkan sumber daya terbatas, itulah kelangkaan.|Petani menanam padi (produksi), pedagang menjualnya (distribusi), kita memakannya (konsumsi).|Produksi, lalu distribusi, lalu konsumsi.',
+'Permintaan dan Interaksi Sosial|Hukum permintaan: jika harga naik, jumlah barang yang diminta cenderung turun. Dalam masyarakat ada kerja sama, persaingan, dan konflik. Kerja sama muncul saat orang punya tujuan yang sama.|Harga cabai naik, orang membeli lebih sedikit.|Harga naik, permintaan turun.'],
+mat:['Menjumlah dan Mengalikan|Menjumlah berarti menggabungkan. Perkalian adalah penjumlahan yang diulang. Kerjakan pelan-pelan, boleh dibantu jari atau gambar.|3 × 4 sama dengan 3 + 3 + 3 + 3 = 12.|Hafalkan tabel perkalian sedikit demi sedikit setiap hari.',
+'Persen dan Urutan Hitung|Persen berarti per seratus, jadi 50% sama dengan setengah. Jika ada campuran operasi, kerjakan kali dan bagi lebih dulu, baru tambah dan kurang.|25% dari 80 = 25/100 × 80 = 20. Lalu 2 + 3 × 4 = 2 + 12 = 14.|Kali dan bagi dulu, baru tambah dan kurang.',
+'Persamaan Linear dan Pythagoras|Persamaan linear: pindahkan angka ke sisi lain dan balik tandanya. Pythagoras berlaku di segitiga siku-siku: a² + b² = c², dengan c sisi miring.|2x + 3 = 11, maka 2x = 8 dan x = 4. Sisi 3 dan 4 punya sisi miring 5.|Hafalkan tripel 3-4-5 dan 5-12-13.',
+'Logaritma, Barisan, dan Turunan|Logaritma adalah kebalikan pangkat: ²log 8 = 3 karena 2³ = 8. Barisan aritmetika: Un = a + (n−1)b. Turunan ax^n adalah a·n·x^(n−1).|Turunan 3x² adalah 6x. Barisan 2, 5, 8: U10 = 2 + 9×3 = 29.|Pada turunan, pangkat turun jadi pengali lalu pangkatnya dikurangi 1.'],
+ing:['Kata Dasar Bahasa Inggris|Mulai dari nama benda, warna, dan angka. Cat = kucing, dog = anjing, red = merah, blue = biru, one = 1, two = 2.|This is a cat. It is red.|Ucapkan keras-keras supaya cepat hafal.',
+'Lawan Kata dan Kalimat Sehari-hari|Untuk he, she, it, kata kerja ditambah -s atau -es. Hafalkan pasangan lawan kata seperti big-small dan hot-cold.|She goes to school. He plays football.|He, she, it diikuti kata kerja berakhiran s.',
+'Past Tense dan Present Continuous|Past tense untuk kejadian yang sudah lewat: go jadi went, eat jadi ate, see jadi saw. Present continuous untuk yang sedang terjadi: am/is/are + kata kerja-ing.|I ate rice yesterday. They are playing now.|Yesterday berarti past, now berarti continuous.',
+'Passive Voice dan Conditional|Passive: objek menjadi subjek, rumusnya be + kata kerja bentuk ketiga. Conditional type 2 untuk keadaan tidak nyata: If + past, would + kata kerja.|The letter was written by Rina. If I were rich, I would travel.|Di conditional type 2, gunakan were untuk semua subjek.'],
+jaw:['Tembung Jawa Sederhana|Basa Jawa ngoko dipakai karo kanca. Contone mangan = makan, turu = tidur, banyu = air. Angka: siji, loro, telu, papat, lima.|Aku mangan sega.|Latihan nyebut angka Jawa saben dina.',
+'Basa Ngoko lan Krama|Ngoko kanggo kanca, krama kanggo wong tuwa. Contone omah dadi griya, sega dadi sekul, mangan dadi nedha. Aksara Jawa diarani hanacaraka.|Kula nedha sekul.|Marang wong tuwa, gunakake krama.',
+'Tembang Macapat|Tembang macapat duwe aturan guru gatra (cacahe larik), guru wilangan (cacahe wanda), lan guru lagu (tibane swara). Kang pisanan Maskumambang, kang pungkasan Pocung.|Mijil, Sinom, lan Kinanthi uga tembang macapat.|Maskumambang pisanan, Pocung pungkasan.',
+'Unggah-ungguh lan Sastra Jawa|Unggah-ungguh basa Jawa ana ngoko, madya, lan krama, saben ragam duwe tingkat alus. Serat Wedhatama anggitane Mangkunegara IV isine piwulang.|Marang wong sing luwih tuwa nganggo krama alus.|Budaya Jawa kudu dilestarekake.'],
+ind:['Huruf Vokal dan Lawan Kata|Huruf vokal ada lima: a, i, u, e, o. Huruf lainnya adalah konsonan. Lawan kata adalah kata yang artinya berlawanan.|Panas lawannya dingin, besar lawannya kecil.|Baca satu cerita pendek setiap hari.',
+'Kalimat dan Imbuhan|Kalimat tanya diakhiri tanda tanya (?), kalimat perintah menyuruh, kalimat berita memberi kabar. Imbuhan me- mengubah kata dasar menjadi kata kerja.|baca menjadi membaca, tulis menjadi menulis.|Sinonim artinya sama arti.',
+'Majas dan Ide Pokok|Majas adalah gaya bahasa. Simile memakai kata seperti atau bagai, hiperbola melebih-lebihkan, personifikasi membuat benda seolah hidup. Ide pokok adalah gagasan utama paragraf.|Wajahnya bagai bulan (simile).|Ide pokok biasanya ada di kalimat pertama atau terakhir.',
+'Jenis Teks dan Bahasa Baku|Eksposisi memaparkan gagasan dengan fakta, persuasi mengajak pembaca, narasi bercerita. Karya ilmiah memakai bahasa baku.|Struktur eksposisi: tesis, argumentasi, penegasan ulang.|Karya ilmiah selalu memakai bahasa baku.'],
+sbd:['Warna dan Alat Musik|Warna primer ada tiga: merah, kuning, dan biru. Dari ketiganya lahir warna lain. Alat musik ada yang dipukul seperti drum, ditiup seperti seruling, dan dipetik seperti gitar.|Merah ditambah kuning menjadi oranye.|Coba campur cat di kertas supaya paham.',
+'Seni Budaya Nusantara|Indonesia kaya budaya: rumah adat (Gadang, Joglo, Honai), tari (Saman, Kecak), alat musik (angklung, sasando), dan batik yang dibuat dengan lilin malam.|Angklung dari Jawa Barat, sasando dari NTT.|Kenali dulu budaya daerahmu.',
+'Unsur Seni Rupa dan Musik|Seni rupa punya unsur garis, warna, bentuk, bidang, tekstur, dan ruang. Tangga nada diatonis punya tujuh nada. Allegro berarti cepat, adagio berarti lambat.|Patung adalah karya seni rupa tiga dimensi.|Allegro cepat, adagio lambat.',
+'Aliran Seni dan Istilah Musik|Realisme meniru objek apa adanya, kubisme memecah bentuk menjadi geometris, abstrak tidak berbentuk nyata. Raden Saleh adalah pelukis beraliran romantisme. Seni murni untuk keindahan, seni terapan punya fungsi.|Kursi ukir adalah contoh seni terapan.|Forte berarti keras, piano berarti lembut.'],
+ola:['Gerak Dasar dan Pemanasan|Gerak lokomotor berarti berpindah tempat, seperti berlari dan melompat. Pemanasan menyiapkan otot agar tidak cedera. Olahraga teratur membuat tubuh sehat.|Peregangan dan lari kecil sebelum main bola.|Selalu pemanasan sebelum olahraga.',
+'Permainan dan Gizi|Satu tim sepak bola 11 pemain, bola basket 5, bola voli 6. Makanan bergizi seimbang: karbohidrat memberi energi, protein membangun tubuh, vitamin menjaga kesehatan.|Nasi memberi energi, ikan membangun tubuh.|Voli 6, basket 5, sepak bola 11.',
+'Teknik Dasar dan Kebugaran|Passing bawah bola voli memakai kedua lengan yang rapat dan lurus. Gaya renang tercepat adalah gaya bebas. Daya tahan jantung dan paru dilatih dengan lari atau bersepeda.|Servis, passing, dan smash adalah teknik dasar voli.|Berlatih rutin 3 kali seminggu.',
+'Prinsip Latihan|Prinsip FITT: Frekuensi (seberapa sering), Intensitas (seberapa berat), Time (berapa lama), Type (jenis latihan). Denyut nadi maksimal kira-kira 220 dikurangi usia. Overload berarti beban dinaikkan bertahap.|Usia 16 tahun, denyut nadi maksimal sekitar 204.|Tambah beban sedikit demi sedikit.'],
+inf:['Algoritma dan Alat Komputer|Algoritma adalah urutan langkah untuk menyelesaikan tugas. Komputer punya input (keyboard, mouse), proses (CPU), dan output (monitor, speaker).|Langkah mencuci tangan adalah contoh algoritma.|Input, lalu proses, lalu output.',
+'Dasar Koding|Program ditulis dengan perintah berurutan. Perulangan menjalankan perintah berkali-kali, percabangan memilih jalan (jika... maka...), variabel menyimpan nilai. AI adalah komputer yang meniru kecerdasan manusia.|Ulangi 5 kali: tepuk tangan.|Jaga kata sandi, jangan dibagikan.',
+'Hardware, Software, dan Data|Hardware adalah perangkat keras yang berwujud, software adalah program. 1 byte sama dengan 8 bit. WWW berarti World Wide Web.|Keyboard adalah hardware, Word adalah software.|1 byte = 8 bit.',
+'Biner, HTML, dan Pemrograman|Komputer memakai biner (0 dan 1). Nilai kolom dari kanan: 1, 2, 4, 8. Biner 101 = 4 + 0 + 1 = 5. HTML menyusun halaman web, loop mengulang perintah, AI belajar dari data.|Biner 110 = 4 + 2 = 6.|Jumlahkan hanya kolom yang bernilai 1.'],
+kat:['Doa dan Bunda Maria|Umat Katolik berdoa dengan membuat tanda salib. Bunda Yesus bernama Maria. Allah menciptakan langit dan bumi dalam enam hari lalu beristirahat.|Berdoa sebelum makan dan sebelum tidur.|Berdoa dengan hati yang tenang.',
+'Alkitab dan Hari Raya|Alkitab adalah Kitab Suci umat Kristiani. Yesus mengajarkan doa Bapa Kami. Natal merayakan kelahiran Yesus, Paskah merayakan kebangkitan-Nya.|Natal dirayakan setiap 25 Desember.|Natal berarti lahir, Paskah berarti bangkit.',
+'Tujuh Sakramen|Gereja Katolik punya tujuh sakramen: Baptis, Ekaristi, Penguatan, Tobat, Pengurapan Orang Sakit, Imamat, dan Perkawinan. Paus adalah pemimpin tertinggi Gereja Katolik. Musa menerima Sepuluh Perintah di Gunung Sinai.|Ekaristi adalah perayaan Tubuh dan Darah Kristus.|Jumlah sakramen ada tujuh.',
+'Gereja dan Ajaran Sosial|Konsili Vatikan II (1962–1965) memperbarui Gereja. Ajaran sosial Gereja menekankan martabat manusia karena diciptakan menurut citra Allah. Laudato Si’ mengajak kita merawat lingkungan.|Menghormati sesama dan menjaga alam adalah wujud iman.|Martabat manusia adalah dasar ajaran sosial.'],
+kri:['Kisah Yesus dan Nuh|Yesus lahir di Betlehem. Doa biasanya diakhiri dengan kata Amin. Nuh membangun bahtera untuk menyelamatkan keluarganya dan hewan dari air bah.|Betlehem dikenal sebagai tempat kelahiran Yesus.|Berdoalah setiap hari.',
+'Isi Alkitab|Alkitab terdiri dari Perjanjian Lama dan Perjanjian Baru. Yesus punya 12 murid. Daud, gembala muda, mengalahkan Goliat dengan iman.|Daud menang dengan umban dan batu.|Murid Yesus ada 12.',
+'Buah Roh dan Paulus|Buah Roh antara lain kasih, sukacita, damai sejahtera, kesabaran, dan kebaikan. Kitab pertama Alkitab adalah Kejadian. Paulus semula bernama Saulus.|Sabar saat menunggu adalah buah Roh.|Kejadian adalah kitab pertama.',
+'Reformasi Gereja|Martin Luther memaku 95 dalil pada tahun 1517 untuk memperbarui gereja. Perjanjian Baru terdiri dari 27 kitab, seluruh Alkitab 66 kitab.|Luther menekankan keselamatan oleh iman.|Ingat angka 1517 dan 95 dalil.']
+};
+function study(){
+  var t=grade<3?0:grade<6?1:grade<9?2:3,all=sel.value==='all';
+  var keys=all?S.filter(function(s){return s[0]!=='all'&&ok(s[0])}).map(function(s){return s[0]}):[sel.value];
+  var nm={};S.forEach(function(s){nm[s[0]]=s[1]});
+  $('sth').textContent='Belajar '+G[grade]+(all?'':' · '+nm[sel.value]);
+  var box=$('stb');box.innerHTML='';
+  keys.forEach(function(k){
+    var a=L[k][t].split('|'),d=document.createElement('div');d.className='ls';
+    function add(tag,txt,cls){var e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;d.appendChild(e)}
+    if(all)add('p',nm[k]);
+    add('h3',a[0]);add('p',a[1]);add('p','Contoh: '+a[2]);add('p','💡 '+a[3],'tip');
+    box.appendChild(d);
+  });
+  show('study');window.scrollTo(0,0);
+}
+/* Pendidikan Pancasila: soal, uraian, materi */
+B.pan=['Dasar negara Indonesia adalah…|Pancasila|Proklamasi|Garuda|Merah putih;Lambang negara Indonesia adalah…|Garuda Pancasila|Harimau|Kerbau|Singa;Bergotong royong berarti…|Bekerja sama|Bekerja sendiri|Berebut|Bermalas-malasan',
+'Sila ketiga Pancasila berbunyi…|Persatuan Indonesia|Kemanusiaan yang adil dan beradab|Keadilan sosial|Kerakyatan;Semboyan Bhinneka Tunggal Ika artinya…|Berbeda-beda tetapi tetap satu|Satu untuk semua|Bersatu kita teguh|Maju tak gentar;Menghargai teman berbeda agama adalah pengamalan sila ke…|1|2|3|5',
+'Lembaga yang berwenang mengubah UUD adalah…|MPR|DPR|MA|KPK;Contoh kewajiban warga negara adalah…|Membayar pajak|Mendapat pendidikan|Mengeluarkan pendapat|Memeluk agama;NKRI singkatan dari…|Negara Kesatuan Republik Indonesia|Negara Kerajaan Republik Indonesia|Negeri Kita Republik Indonesia|Negara Kuat Rakyat Indonesia',
+'Pancasila sebagai ideologi terbuka artinya…|Menyesuaikan perkembangan zaman tanpa mengubah nilai dasar|Bisa diganti kapan saja|Tidak boleh ditafsirkan|Hanya berlaku di masa lalu;Sidang BPUPKI membahas dasar negara pada tahun…|1945|1928|1955|1966;Kebebasan berpendapat diatur dalam UUD 1945 Pasal…|28E|28A|33|27'];
+U.pan=['Sebutkan satu contoh sikap gotong royong di sekolah!|bersih/kerja bakti/membantu/bersama|Contoh: kerja bakti membersihkan kelas bersama-sama.','Jelaskan arti Bhinneka Tunggal Ika!|berbeda,satu/bersatu|Berbeda-beda tetapi tetap satu.','Sebutkan satu hak dan satu kewajiban warga negara!|hak/pendidikan/agama/pendapat,kewajiban/pajak/bela negara/taat|Hak: mendapat pendidikan. Kewajiban: membayar pajak.','Jelaskan makna Pancasila sebagai ideologi terbuka!|zaman/perkembangan,nilai dasar/nilai|Pancasila dapat menyesuaikan perkembangan zaman tanpa mengubah nilai dasarnya.'];
+L.pan=['Pancasila Dasar Negara|Pancasila adalah dasar negara dan pedoman hidup bangsa Indonesia. Ada lima sila dengan lambangnya masing-masing.|Kita mengamalkan Pancasila dengan saling membantu.|Hafalkan lima sila satu per satu.','Lima Sila dan Pengamalannya|Sila 1 Ketuhanan, sila 2 Kemanusiaan, sila 3 Persatuan, sila 4 Kerakyatan, sila 5 Keadilan sosial.|Menghargai teman beda agama adalah pengamalan sila pertama.|Hubungkan tiap sila dengan contoh perbuatan.','Hak, Kewajiban, dan Lembaga Negara|Hak adalah sesuatu yang kita terima, kewajiban adalah yang harus kita lakukan. Lembaga negara punya tugas berbeda: MPR, DPR, Presiden, MA.|Membayar pajak adalah kewajiban warga negara.|Hak dan kewajiban harus seimbang.','Pancasila sebagai Ideologi Terbuka|Pancasila terbuka terhadap perkembangan zaman tetapi nilai dasarnya tetap. BPUPKI membahas dasar negara pada 1945.|Nilai gotong royong tetap dipakai di era digital.|Nilai dasar tetap, penerapan bisa berkembang.'];
+['pan|0|1|Lambang sila ke-{a} adalah…|1~Bintang;2~Rantai;3~Pohon beringin;4~Kepala banteng;5~Padi dan kapas','pan|1|3|Sila ke-{a} Pancasila berbunyi…|1~Ketuhanan Yang Maha Esa;2~Kemanusiaan yang adil dan beradab;3~Persatuan Indonesia;4~Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan perwakilan;5~Keadilan sosial bagi seluruh rakyat Indonesia','pan|0|2|Contoh sikap {a} adalah…|gotong royong~Kerja bakti bersama warga;toleransi~Menghargai teman berbeda agama;disiplin~Datang tepat waktu;jujur~Mengakui kesalahan;peduli~Menolong teman yang sakit','pan|2|3|Lembaga negara {a} bertugas…|MPR~mengubah dan menetapkan UUD;DPR~membuat undang-undang bersama presiden;Presiden~memimpin pemerintahan;MA~mengadili perkara hukum;BPK~memeriksa keuangan negara'].forEach(function(s){var a=s.split('|');FS.push({k:a[0].split(','),lo:+a[1],hi:+a[2],t:a[3],p:a[4].split(';').map(function(x){return x.split('~')})})});
+/* Bab 2 tiap pelajaran: judul|penjelasan|contoh */
+var M={
+ipa:['Wujud Benda|Benda ada tiga wujud: padat, cair, dan gas. Air membeku menjadi es pada 0°C dan menguap menjadi uap saat dipanaskan.|Es batu mencair menjadi air saat di luar kulkas.','Tata Surya|Matahari adalah pusat tata surya. Planet mengelilingi Matahari; yang terdekat adalah Merkurius dan Bumi adalah planet ketiga.|Siang dan malam terjadi karena Bumi berputar pada porosnya.','Zat dan Rumus Kimia|Zat tersusun dari atom dan unsur. Rumus kimia menunjukkan unsur penyusunnya, misalnya air H2O terdiri dari 2 atom hidrogen dan 1 atom oksigen.|CO2 adalah karbon dioksida, gas yang kita hembuskan.','Genetika dan Asam Basa|DNA membawa sifat keturunan. Larutan asam memiliki pH kurang dari 7, netral pH 7, basa lebih dari 7.|Air jeruk bersifat asam, sabun bersifat basa.'],
+ips:['Bendera dan Lingkungan Sekitar|Bendera Indonesia berwarna merah putih. Sekolah, rumah, dan pasar adalah tempat kegiatan manusia di sekitar kita.|Upacara bendera dilakukan di sekolah setiap Senin.','Letak dan Wilayah Indonesia|Indonesia adalah negara kepulauan di Asia Tenggara. Asia adalah benua terluas di dunia dan tiap provinsi punya ibu kota.|Ibu kota Jawa Barat adalah Bandung.','Letak Indonesia dan Perjuangan|Indonesia terletak di antara benua Asia dan Australia serta Samudra Hindia dan Pasifik. Perang Diponegoro terjadi tahun 1825–1830 melawan penjajah.|Letak strategis membuat Indonesia menjadi jalur perdagangan.','Konferensi Asia Afrika|Konferensi Asia Afrika 1955 di Bandung mempertemukan negara-negara Asia dan Afrika untuk bersatu melawan penjajahan.|Gedung Merdeka di Bandung menjadi tempat konferensinya.'],
+mat:['Pengurangan dan Pembagian|Mengurangi berarti mengambil sebagian. Membagi berarti membagi sama banyak, kebalikan dari perkalian.|12 : 3 = 4 karena 3 × 4 = 12.','Pecahan dan Bangun Datar|Pecahan menyatakan bagian dari keseluruhan; 1/2 berarti satu dari dua bagian sama besar. Luas persegi panjang = panjang × lebar.|Persegi panjang 5 × 3 memiliki luas 15.','Bilangan Bulat dan Aljabar|Bilangan bulat termasuk bilangan negatif. Mengurangi bilangan negatif sama dengan menambah. Variabel x mewakili bilangan yang belum diketahui.|5 − (−3) = 8.','Persamaan Kuadrat dan Trigonometri|Persamaan kuadrat ax² + bx + c = 0 bisa diselesaikan dengan pemfaktoran. Pada segitiga siku-siku, sin = depan/miring dan cos = samping/miring.|x² − 5x + 6 = 0 menjadi (x−2)(x−3) = 0, jadi x = 2 atau 3.'],
+ing:['Salam dan Perkenalan|Hello, good morning, dan thank you adalah ungkapan sehari-hari. Untuk berkenalan pakai My name is dan I am ... years old.|My name is Ani. I am seven.','Hari dalam Seminggu|Tujuh hari: Monday sampai Sunday. Setelah Monday ada Tuesday, lalu Wednesday.|Today is Tuesday.','Bentuk Jamak|Kebanyakan kata benda ditambah -s. Ada yang tidak beraturan: child menjadi children, man menjadi men.|One child, two children.','Sinonim dan Kosakata|Sinonim adalah kata dengan arti hampir sama, misalnya happy dan joyful, big dan large. Memperbanyak kosakata membantu membaca.|Smart sama dengan intelligent.'],
+jaw:['Angka Jawa|Siji, loro, telu, papat, lima, enem, pitu, wolu, sanga, sepuluh.|Aku duwe loro kucing.','Aksara Jawa|Aksara Jawa diarani hanacaraka. Wayang kulit asale saka Jawa lan dadi warisan budaya.|Ha na ca ra ka yaiku limang aksara pisanan.','Parikan lan Kosok Balen|Parikan yaiku pantun Jawa. Kosok balen yaiku lawan tembung, contone dhuwur lawane andhap.|Gedhe lawane cilik.','Basa Jawa Alus|Ragam basa paling alus yaiku krama alus. Panganggone gumantung marang sapa sing diajak guneman.|Marang bapak, nganggo krama alus.'],
+ind:['Kata Baku|Kata baku adalah kata yang sesuai kaidah, misalnya apotek bukan apotik. Awal kalimat dan nama orang memakai huruf kapital.|Saya membeli obat di apotek.','Kalimat Tanya dan Sinonim|Kalimat tanya memakai kata tanya seperti apa, siapa, dan di mana. Sinonim contohnya pandai dan pintar.|Siapa namamu?','Kelas Kata|Kata kerja menyatakan perbuatan (berlari), kata sifat menyatakan keadaan (cantik), kata benda menyebut benda (meja).|Adik berlari cepat: berlari kata kerja, cepat kata sifat.','Teks Eksposisi dan Persuasi|Teks eksposisi menjelaskan berdasarkan fakta. Teks persuasi mengajak pembaca melakukan sesuatu dengan alasan.|Iklan layanan masyarakat adalah teks persuasi.'],
+sbd:['Tari Daerah|Tari Kecak berasal dari Bali. Tari daerah mengenalkan budaya tiap suku.|Tari Saman berasal dari Aceh.','Batik|Batik adalah kain bermotif yang dibuat dengan lilin malam dan diakui UNESCO. Tiap daerah punya motif khas.|Batik Parang dari Jawa.','Teknik Menggambar|Arsir memakai garis-garis, gradasi memakai tingkat gelap terang, pointilis memakai titik-titik.|Menggambar bayangan dengan arsir.','Fungsi Seni|Seni berfungsi sebagai ekspresi, hiburan, komunikasi, dan ritual. Tempo allegro yang cepat cocok untuk lagu ceria.|Lagu daerah menyampaikan nilai budaya.'],
+ola:['Senam dan Kebersihan|Senam melatih kelenturan tubuh. Mandi, cuci tangan, dan sikat gigi menjaga kesehatan.|Cuci tangan pakai sabun sebelum makan.','Lari dan Lompat|Lari jarak pendek disebut sprint. Lompat jauh bertumpu pada satu kaki lalu mendarat dengan dua kaki.|Awalan lari membantu lompatan lebih jauh.','Kebugaran Jasmani|Komponen kebugaran: daya tahan, kekuatan, kecepatan, dan kelentukan. Renang gaya bebas termasuk gaya tercepat.|Lari 12 menit mengukur daya tahan.','PHBS|PHBS berarti Perilaku Hidup Bersih dan Sehat: cuci tangan, makan bergizi, tidur cukup, dan rutin berolahraga.|Tidur cukup membantu pemulihan otot.'],
+inf:['Komputer Aman|Jaga data pribadi dan jangan membagikan kata sandi. Pakai perangkat dengan izin orang tua.|Jangan klik tautan dari orang tak dikenal.','Mesin Pencari dan Aplikasi|Mesin pencari seperti Google membantu mencari informasi. Program Word dipakai untuk mengetik dokumen.|Cari gambar planet dengan mesin pencari.','Internet|Internet menghubungkan jaringan komputer di seluruh dunia. Browser seperti Chrome dipakai membuka situs web.|Alamat situs web disebut URL.','Perulangan dan Fungsi|Loop mengulang perintah, variabel menyimpan nilai, fungsi adalah blok kode yang bisa dipanggil berulang.|Loop 10 kali untuk mencetak angka 1 sampai 10.'],
+kat:['Ciptaan Tuhan|Tuhan menciptakan langit, bumi, dan semua makhluk. Kita menjaga ciptaan dengan tidak membuang sampah sembarangan.|Menyiram tanaman adalah cara merawat ciptaan.','Doa Bapa Kami|Yesus mengajarkan doa Bapa Kami kepada murid-murid-Nya. Doa membantu kita dekat dengan Tuhan.|Berdoa sebelum belajar.','Sepuluh Perintah Allah|Musa menerima Sepuluh Perintah di Gunung Sinai. Perintah ini mengajarkan kasih kepada Allah dan sesama.|Menghormati orang tua adalah salah satu perintah.','Liturgi dan Kitab Suci|Liturgi adalah ibadat resmi Gereja, puncaknya Ekaristi. Kitab Suci terdiri dari Perjanjian Lama dan Baru.|Mendengarkan bacaan Injil dalam Misa.'],
+kri:['Natal dan Ciptaan|Natal merayakan kelahiran Yesus. Allah menciptakan dunia dan semua makhluk, dan kita bertugas merawatnya.|Bergembira saat Natal bersama keluarga.','Tokoh Alkitab|Nuh membangun bahtera. Musa memimpin bangsa Israel keluar dari Mesir. Daud mengalahkan Goliat.|Cerita Daud mengajarkan keberanian.','Kasih dan Pelayanan|Yesus mengajarkan kita saling mengasihi dan melayani sesama. Kasih adalah buah Roh yang utama.|Menolong teman yang kesusahan.','Sejarah Gereja|Gereja bertumbuh sejak zaman para rasul. Reformasi 1517 membawa lahirnya gereja-gereja Protestan.|Luther menerjemahkan Alkitab ke bahasa Jerman.'],
+pan:['Gotong Royong|Gotong royong berarti bekerja sama membantu orang lain. Dengan bergotong royong, pekerjaan jadi ringan dan cepat selesai.|Kerja bakti membersihkan kelas.','Bhinneka Tunggal Ika|Artinya berbeda-beda tetapi tetap satu. Indonesia punya banyak suku, agama, dan bahasa, namun tetap bersatu.|Teman berbeda suku tetap bermain bersama.','Norma dan NKRI|Norma adalah aturan hidup bermasyarakat. NKRI berarti Negara Kesatuan Republik Indonesia.|Antre di kantin adalah norma kesopanan.','UUD 1945 dan Kebebasan Berpendapat|UUD 1945 adalah konstitusi negara. Kebebasan berpendapat dijamin, tetapi harus bertanggung jawab dan tidak menyebar hoaks.|Menyampaikan kritik dengan sopan.']
+};
+/* Tampilan belajar per bab (akordeon) */
+function study(){
+  var t=grade<3?0:grade<6?1:grade<9?2:3,all=sel.value==='all';
+  var keys=all?S.filter(function(s){return s[0]!=='all'&&ok(s[0])}).map(function(s){return s[0]}):[sel.value];
+  var nm={};S.forEach(function(s){nm[s[0]]=s[1]});
+  $('sth').textContent='Belajar '+G[grade]+(all?'':' · '+nm[sel.value]);
+  var box=$('stb');box.innerHTML='';
+  keys.forEach(function(k){
+    if(all){var h=document.createElement('h2');h.textContent=nm[k];box.appendChild(h)}
+    [L[k][t],M[k][t]].concat((X[k]&&X[k][t])||[]).forEach(function(s,i){
+      var a=s.split('|'),d=document.createElement('details');d.className='ls';if(i===0&&!all)d.open=true;
+      var sm=document.createElement('summary');sm.textContent='Bab '+(i+1)+': '+a[0];sm.style.cursor='pointer';sm.style.fontSize='22px';d.appendChild(sm);
+      function add(tag,txt,cls){var e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;d.appendChild(e)}
+      a[1].split('~~').forEach(function(x){add('p',x)});a[2].split('~~').forEach(function(x,j){add('p',(j?'':'Contoh: ')+x)});
+      if(i>1){add('p','📌 Rangkuman','tip');a[3].split(';').forEach(function(x){add('p','• '+x.trim(),'tip')})}
+      else add('p','📌 Rangkuman: '+(a[3]||a[1].split('. ')[0]+'.'),'tip');if(0)add('p','💡 '+a[3],'tip');
+      box.appendChild(d);
+    });
+  });
+  if(!all&&!(X[sel.value]&&X[sel.value][t])){
+    var st=document.createElement('p');st.style.cssText='background:#ffd23f;color:#1b2a4a;border-radius:10px;padding:6px 10px';
+    st.textContent='Menyiapkan materi 10 bab…';
+    var stat=Array.prototype.slice.call(box.children);
+    st.fb={classList:{add:function(){stat.forEach(function(e){e.classList.add('hide')})}}};
+    box.insertBefore(st,box.firstChild);
+    aiBab(box,st);
+  }
+  show('study');window.scrollTo(0,0);
+}
+/* Efek suara: bingo kalau benar, tetot kalau salah */
+var sOn=true,ctx=null;
+function tone(f,t,d,type,vol){try{if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();var o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(vol,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+d);o.connect(g);g.connect(ctx.destination);o.start(s);o.stop(s+d+0.05)}catch(e){}}
+function sfx(good){
+  if(!sOn)return;
+  if(good){
+    [523,659,784,1047].forEach(function(f,i){tone(f,i*0.09,0.25,'triangle',0.28)});tone(1319,0.4,0.5,'sine',0.25);
+    try{if('speechSynthesis' in window){var u=new SpeechSynthesisUtterance('Bingo!');u.lang='en-US';u.pitch=1.4;setTimeout(function(){speechSynthesis.speak(u)},150)}}catch(e){}
+  }else{tone(220,0,0.16,'square',0.18);tone(150,0.22,0.35,'square',0.18)}
+}
+function judge(q){sfx(q.e?frac(q)>=0.5:q.u===q.a)}
+/* Materi lengkap 10 bab disusun AI (hanya di versi online) */
+function paint(el,text){
+  el.innerHTML='';var inR=false;
+  text.split(String.fromCharCode(10)).forEach(function(l){
+    l=l.trim();if(!l)return;
+    var p=document.createElement('p'),up=l.toUpperCase().replace(/[^A-Z]/g,'');
+    if(up==='RANGKUMAN'){inR=true;p.textContent='📌 Rangkuman';p.className='tip'}
+    else if(l.charAt(0)==='-'){p.textContent='• '+l.slice(1).trim();if(inR)p.className='tip'}
+    else p.textContent=l;
+    el.appendChild(p);
+  });
+}
+async function aiBab(box,btn){
+  var sm=null;try{sm=await window.claude.use('sample')}catch(e){}
+  if(!sm){btn.textContent='Materi 10 bab lengkap memakai AI dan hanya bisa di versi online. Untuk pelajaran ini baru ada 2 bab tertulis.';btn.disabled=true;return}
+  var nm=sel.options[sel.selectedIndex].textContent,gl=G[grade],ck='bab:'+grade+':'+sel.value;
+  btn.disabled=true;btn.textContent='Menyusun daftar bab…';
+  var titles=null;try{titles=JSON.parse(localStorage.getItem(ck)||'null')}catch(e){}
+  if(!Array.isArray(titles)){
+    try{titles=await sm.json('Susun daftar 10 judul bab materi pelajaran '+nm+' untuk siswa '+gl+' di Indonesia, mengikuti Kurikulum Merdeka tahun ajaran 2026/2027, urut dari dasar ke lanjut. Balas hanya berupa array JSON berisi 10 string judul bab.');
+      try{localStorage.setItem(ck,JSON.stringify(titles))}catch(e){}}
+    catch(e){btn.disabled=false;btn.textContent='Gagal, coba lagi';return}
+  }
+  if(!Array.isArray(titles)){btn.disabled=false;btn.textContent='Gagal, coba lagi';return}
+  btn.classList.add('hide');if(btn.fb)btn.fb.classList.add('hide');
+  titles.slice(0,10).forEach(function(ti,i){
+    var d=document.createElement('details');d.className='ls';
+    var s=document.createElement('summary');s.textContent='Bab '+(i+1)+': '+ti;s.style.cursor='pointer';s.style.fontSize='22px';d.appendChild(s);
+    var body=document.createElement('div');d.appendChild(body);var loaded=false;
+    d.addEventListener('toggle',async function(){
+      if(!d.open||loaded)return;loaded=true;
+      var key=ck+':'+i,cached=null;try{cached=localStorage.getItem(key)}catch(e){}
+      if(cached){paint(body,cached);return}
+      body.textContent='Menyusun materi…';
+      try{
+        var res=await sm('Kamu guru yang sabar dan menjelaskan dengan jelas. Tulis materi lengkap dan mendalam untuk Bab '+(i+1)+' “'+ti+'” pelajaran '+nm+' untuk siswa '+gl+' (Kurikulum Merdeka 2026/2027). Pakai bahasa Indonesia yang mudah dipahami dan pastikan faktanya akurat. Susun: penjelasan konsep bertahap dalam 5 sampai 7 paragraf pendek (dipisah baris kosong), lalu 2 sampai 3 contoh soal atau contoh kasus beserta pembahasannya, lalu satu baris RANGKUMAN diikuti 5 poin singkat yang diawali tanda minus dan spasi. Jangan pakai format markdown lain, tanpa tanda bintang atau pagar.',{onText:function(x){paint(body,x.text)}});
+        paint(body,res.text);try{localStorage.setItem(key,res.text)}catch(e){}
+      }catch(e){loaded=false;body.textContent='Gagal menyusun materi. Tutup lalu buka lagi untuk mencoba ulang.'}
+    });
+    box.appendChild(d);
+  });
+}
+/* Soal otomatis dari foto materi (versi online) */
+var pending=null;
+async function photoQ(files){
+  var msg=$('pmsg'),sm=null,caps=null;
+  try{sm=await window.claude.use('sample')}catch(e){}
+  try{caps=sm&&await sm.limits()}catch(e){}
+  if(!sm||!caps||!caps.images){msg.textContent='Soal dari foto hanya tersedia di versi online.';return}
+  var np=Math.max(0,Math.min(40,parseInt($('nPG').value,10)||0)),ne=Math.max(0,Math.min(15,parseInt($('nUR').value,10)||0));
+  if(np+ne===0)np=10;
+  msg.textContent='Membaca foto dan menyusun soal…';
+  try{
+    var data=await sm.json('Baca materi pelajaran pada foto ini untuk siswa '+G[grade]+'. Buat soal hanya berdasarkan isi foto, dengan bahasa yang sama dengan materi. Buat '+np+' soal pilihan ganda dan '+ne+' soal uraian. Balas hanya satu objek JSON berbentuk {"pg":[{"q":"soal","o":["jawaban benar","salah","salah","salah"]}],"ur":[{"q":"soal","kw":["kata kunci 1","kata kunci 2"],"m":"contoh jawaban"}]}. Pada pilihan ganda, jawaban benar selalu di urutan pertama. Kata kunci uraian huruf kecil, singkat, maksimal 4.',{images:files.slice(0,4)});
+    var out=[];
+    (data.pg||[]).slice(0,np).forEach(function(x){if(x&&x.q&&Array.isArray(x.o)&&x.o.length>=2)out.push(prep({q:String(x.q),o:x.o.slice(0,4).map(String)}))});
+    (data.ur||[]).slice(0,ne).forEach(function(x){if(x&&x.q&&Array.isArray(x.kw)&&x.kw.length)out.push({e:1,q:String(x.q),kw:x.kw.map(String),m:String(x.m||x.kw.join(', ')),u:''})});
+    if(!out.length){msg.textContent='Tidak ada soal yang bisa dibuat dari foto. Coba foto yang lebih jelas.';return}
+    msg.textContent='';pf=[];showPhotos();pending=out;start();
+  }catch(e){msg.textContent='Gagal membuat soal dari foto. Coba lagi dengan foto yang lebih jelas.'}
+}
+/* Bab 3–10 tertulis tetap (baru Matematika SMP): judul|penjelasan (~~ = paragraf baru)|contoh|rangkuman (pisah ;) */
+var X={mat:[0,0,[
+'Perbandingan dan Skala|Perbandingan membandingkan dua besaran sejenis, ditulis a : b atau a/b. Perbandingan senilai: jika satu besaran naik, besaran lain ikut naik dengan kelipatan yang sama. Perbandingan berbalik nilai: jika satu naik, yang lain turun dan hasil kalinya tetap.~~Skala adalah perbandingan jarak pada peta dengan jarak sebenarnya. Skala 1 : 500.000 berarti 1 cm di peta mewakili 500.000 cm (5 km) di lapangan. Untuk mencari jarak sebenarnya, kalikan jarak peta dengan penyebut skala; untuk mencari jarak di peta, lakukan pembagian.|Senilai: 3 buku harganya 15.000, maka 7 buku = 7/3 × 15.000 = 35.000.~~Berbalik nilai: 6 pekerja selesai 10 hari, maka 10 pekerja selesai dalam 6 × 10 ÷ 10 = 6 hari.~~Skala 1 : 2.000.000 dan jarak peta 4 cm, maka jarak sebenarnya 8.000.000 cm = 80 km.|Perbandingan senilai: naik bersama, pakai kali silang;Perbandingan berbalik nilai: hasil kali tetap;Skala = jarak peta : jarak sebenarnya;Jarak sebenarnya = jarak peta × penyebut skala;Samakan satuan sebelum menghitung',
+'Garis dan Sudut|Sudut dibentuk oleh dua sinar yang bertemu di satu titik. Jenisnya: lancip (kurang dari 90°), siku-siku (90°), tumpul (antara 90° dan 180°), lurus (180°), dan refleks (lebih dari 180°). Dua sudut berpelurus berjumlah 180°, sedangkan berpenyiku berjumlah 90°.~~Jika dua garis berpotongan, sudut yang saling bertolak belakang sama besar. Jika dua garis sejajar dipotong garis lain, sudut sehadap sama besar, sudut dalam berseberangan sama besar, dan sudut dalam sepihak berjumlah 180°.|Penyiku dari 35° adalah 90° − 35° = 55° dan pelurusnya 180° − 35° = 145°.~~Dua garis sejajar dipotong transversal dan satu sudut bernilai 70°, maka sudut sehadapnya 70° dan sudut dalam sepihaknya 110°.|Berpelurus = 180°, berpenyiku = 90°;Sudut bertolak belakang selalu sama besar;Sudut sehadap dan berseberangan sama besar pada garis sejajar;Sudut dalam sepihak berjumlah 180°;Buat sketsa dulu agar tidak salah membaca sudut',
+'Segitiga dan Segi Empat|Jumlah sudut dalam segitiga adalah 180°. Menurut sisinya segitiga bisa sama sisi, sama kaki, atau sembarang; menurut sudutnya bisa lancip, siku-siku, atau tumpul. Luas segitiga = 1/2 × alas × tinggi dan keliling = jumlah ketiga sisinya.~~Jumlah sudut dalam segi empat adalah 360°. Persegi panjang: luas p × l. Persegi: luas s × s. Jajargenjang: luas alas × tinggi. Trapesium: luas 1/2 × (a + b) × t. Belah ketupat dan layang-layang: luas 1/2 × d1 × d2.|Segitiga beralas 10 cm dan tinggi 6 cm memiliki luas 1/2 × 10 × 6 = 30 cm².~~Trapesium dengan sisi sejajar 8 dan 12 serta tinggi 5 memiliki luas 1/2 × 20 × 5 = 50 cm².|Sudut segitiga berjumlah 180°, segi empat 360°;Luas segitiga = 1/2 × alas × tinggi;Luas trapesium = 1/2 × jumlah sisi sejajar × tinggi;Belah ketupat dan layang-layang memakai diagonal;Tinggi harus tegak lurus dengan alas',
+'Lingkaran|Lingkaran adalah kumpulan titik yang berjarak sama dari pusat. Jari-jari (r) adalah jarak pusat ke tepi dan diameter (d) = 2r. Keliling K = 2πr atau πd, luas L = πr², dengan π sekitar 22/7 atau 3,14.~~Juring adalah daerah yang dibatasi dua jari-jari dan busur. Panjang busur = (sudut/360°) × keliling dan luas juring = (sudut/360°) × luas lingkaran. Tali busur menghubungkan dua titik pada lingkaran dan yang terpanjang adalah diameter.|Jika r = 7 cm maka K = 2 × 22/7 × 7 = 44 cm dan L = 22/7 × 49 = 154 cm².~~Juring 90° dari lingkaran r = 14 cm memiliki luas 90/360 × 22/7 × 196 = 154 cm².|d = 2r;Keliling = 2πr, luas = πr²;Pakai 22/7 jika r kelipatan 7, selain itu 3,14;Busur dan juring memakai pecahan sudut/360°;Diameter adalah tali busur terpanjang',
+'Bangun Ruang|Bangun ruang punya sisi, rusuk, dan titik sudut. Kubus: volume s³ dan luas permukaan 6s². Balok: volume p × l × t dan luas permukaan 2(pl + pt + lt).~~Prisma: volume = luas alas × tinggi. Limas: volume = 1/3 × luas alas × tinggi. Tabung: volume πr²t dan luas permukaan 2πr(r + t). Kerucut: volume 1/3πr²t. Bola: volume 4/3πr³ dan luas permukaan 4πr².|Balok 6 × 4 × 5 cm memiliki volume 120 cm³ dan luas permukaan 2(24 + 30 + 20) = 148 cm².~~Tabung dengan r = 7 dan t = 10 memiliki volume 22/7 × 49 × 10 = 1.540 cm³.|Kubus: V = s³ dan LP = 6s²;Balok: V = p × l × t;Prisma dan tabung: V = luas alas × tinggi;Limas dan kerucut: V = 1/3 × luas alas × tinggi;Satuan volume berpangkat tiga',
+'Statistika|Statistika mengumpulkan, menyajikan, dan menafsirkan data. Data bisa disajikan dalam tabel, diagram batang, diagram garis, atau diagram lingkaran. Ukuran pemusatan: mean (rata-rata) = jumlah data dibagi banyak data, median = nilai tengah setelah data diurutkan, modus = nilai yang paling sering muncul.~~Jangkauan = data terbesar dikurangi data terkecil. Untuk banyak data genap, median adalah rata-rata dua nilai tengah. Sebuah data bisa memiliki lebih dari satu modus atau tidak memiliki modus.|Data 4, 6, 6, 7, 10: mean = 33/5 = 6,6; median = 6; modus = 6; jangkauan = 10 − 4 = 6.~~Data 3, 5, 7, 9: median = (5 + 7)/2 = 6.|Mean = jumlah data dibagi banyak data;Median = nilai tengah setelah diurutkan;Modus = nilai paling sering muncul;Jangkauan = terbesar dikurangi terkecil;Urutkan data lebih dulu sebelum mencari median',
+'Peluang|Peluang menyatakan kemungkinan suatu kejadian terjadi. Peluang = banyak kejadian yang diinginkan dibagi banyak semua kemungkinan. Nilainya antara 0 (mustahil) dan 1 (pasti).~~Ruang sampel adalah himpunan semua hasil yang mungkin, misalnya pada dadu: 1, 2, 3, 4, 5, 6. Frekuensi harapan = peluang × banyak percobaan. Jumlah peluang suatu kejadian dan komplemennya adalah 1.|Peluang muncul angka genap pada dadu = 3/6 = 1/2.~~Koin dilempar 100 kali, frekuensi harapan muncul gambar = 1/2 × 100 = 50 kali.|P(A) = n(A) dibagi n(S);Nilai peluang 0 sampai 1;Mustahil = 0 dan pasti = 1;Frekuensi harapan = peluang × banyak percobaan;P(A) + P(bukan A) = 1',
+'Bilangan Berpangkat dan Akar|Bilangan berpangkat adalah perkalian berulang: a^n = a × a × ... sebanyak n kali. Sifat utama: a^m × a^n = a^(m+n), a^m ÷ a^n = a^(m−n), (a^m)^n = a^(m×n), dan a^0 = 1 untuk a bukan nol. Pangkat negatif berarti kebalikan: a^(−n) = 1/a^n.~~Akar kuadrat adalah kebalikan pangkat dua: √25 = 5 karena 5² = 25. Bentuk akar dapat disederhanakan, misalnya √50 = √(25 × 2) = 5√2. Notasi ilmiah menulis bilangan sangat besar atau kecil sebagai a × 10^n dengan 1 ≤ a < 10.|2³ × 2⁴ = 2⁷ = 128 dan 5⁻² = 1/25.~~√72 = √(36 × 2) = 6√2 dan 4.500.000 = 4,5 × 10⁶.|Kali pangkat sama basis: pangkat dijumlah;Bagi pangkat sama basis: pangkat dikurangi;a^0 = 1 dan a^(−n) = 1/a^n;Sederhanakan akar dengan faktor kuadrat sempurna;Notasi ilmiah: a × 10^n dengan 1 ≤ a < 10'
+],0]};
+function r(n){return Math.floor(Math.random()*n)}
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=r(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function N(x){var s=[x];while(s.length<4){var v=x+r(11)-5;if(s.indexOf(v)<0&&(v>=0||x<0))s.push(v)}return s.map(String)}
+function mg(g){var q,o,a,b,c,x,p,m,k,t;
+switch(g){
+case 0:a=r(10)+1;b=r(10)+1;q=a+' + '+b+' = …';o=N(a+b);break;
+case 1:a=r(50)+30;b=r(19)+1;if(r(2)){q=a+' + '+b+' = …';o=N(a+b)}else{q=a+' − '+b+' = …';o=N(a-b)}break;
+case 2:a=r(8)+2;b=r(8)+2;q=a+' × '+b+' = …';o=N(a*b);break;
+case 3:b=r(8)+2;c=r(12)+2;q=(b*c)+' ÷ '+b+' = …';o=N(c);break;
+case 4:p=[10,20,25,50][r(4)];a=(r(9)+1)*20;q=p+'% dari '+a+' adalah …';o=N(a*p/100);break;
+case 5:a=r(9)+1;b=r(8)+2;c=r(8)+2;q=a+' + '+b+' × '+c+' = …';o=N(a+b*c);break;
+case 6:x=r(9)+1;a=r(5)+2;b=r(10)+1;q=a+'x + '+b+' = '+(a*x+b)+', maka x = …';o=N(x);break;
+case 7:t=[[3,4,5],[5,12,13],[8,15,17],[6,8,10],[7,24,25]][r(5)];q='Segitiga siku-siku bersisi '+t[0]+' dan '+t[1]+'. Panjang sisi miringnya …';o=N(t[2]);break;
+case 8:p=r(8)+2;m=p+r(6)+1;q='Akar terbesar dari x² − '+(p+m)+'x + '+(p*m)+' = 0 adalah …';o=N(m);break;
+case 9:k=r(6)+2;q='²log '+Math.pow(2,k)+' = …';o=N(k);break;
+case 10:a=r(9)+1;b=r(5)+2;n=r(6)+5;q='Barisan aritmetika dengan suku pertama '+a+' dan beda '+b+'. Suku ke-'+n+' adalah …';o=N(a+(n-1)*b);break;
+default:a=r(5)+2;n=r(3)+3;q='Turunan f(x) = '+a+'x^'+n+' adalah …';o=[a*n+'x^'+(n-1),a+'x^'+(n-1),a*n+'x^'+n,a*(n-1)+'x^'+(n-1)];}
+return {q:q,o:o}}
+var n;
+function P(t){return t.split(';').map(function(s){var a=s.split('|');return {q:a[0],o:a.slice(1)}})}
+function prep(x){var c=x.o[0],o=shuf(x.o.slice());return {q:x.q,o:o,a:o.indexOf(c),u:-1}}
+function PU(s){var a=s.split('|');return {e:1,q:a[0],kw:a[1].split(','),m:a[2],u:''}}
+function mgU(g){var x=mg(g);return {e:1,ex:1,q:x.q,kw:[x.o[0]],m:'Jawaban: '+x.o[0],u:''}}
+function nz(s){return s.toLowerCase().replace(/\s+/g,'').replace(/²/g,'^2')}
+function has(t,a,ex){var i=t.indexOf(a);while(i>=0){if(!ex)return true;var p=t.charAt(i-1),n2=t.charAt(i+a.length);if(!/[0-9]/.test(p)&&!/[0-9]/.test(n2))return true;i=t.indexOf(a,i+1)}return false}
+function frac(q){var t=nz(q.u),h=0;if(!t)return 0;q.kw.forEach(function(k){if(k.split('/').some(function(a){return has(t,nz(a),q.ex)}))h++});return h===q.kw.length?1:(h/q.kw.length>=0.5?0.5:0)}
+var grade=3,qs=[],cur=0,left=0,tm=null,subj='all',paused=false;
+
+var gb=$('grades');
+G.forEach(function(g,i){var b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',i===grade);
+b.onclick=function(){grade=i;Array.prototype.forEach.call(gb.children,function(c,j){c.setAttribute('aria-pressed',j===i)});fillSubj()};gb.appendChild(b)});
+var sel=$('subj');
+function ok(k){for(var i=0;i<S.length;i++)if(S[i][0]===k)return grade>=(S[i][2]||0);return true}
+function fillSubj(){var cur=sel.value;sel.innerHTML='';S.forEach(function(s){if(!ok(s[0]))return;var o=document.createElement('option');o.value=s[0];o.textContent=s[1];sel.appendChild(o)});if(cur&&ok(cur))sel.value=cur}
+fillSubj();
+function chips(id,items,val,fn){var box=$(id);items.forEach(function(m){var b=document.createElement('button');b.className='chip';b.textContent=m[1];b.setAttribute('aria-pressed',m[0]===val);b.onclick=function(){Array.prototype.forEach.call(box.children,function(c){c.setAttribute('aria-pressed',c===b)});fn(m[0])};box.appendChild(b)})}
+var diff=0,tmode='auto',canChk=true;
+chips('diff',[[-1,'Mudah'],[0,'Sedang'],[1,'Sulit']],0,function(v){diff=v});
+chips('tmode',[['auto','Otomatis'],['total','Atur menit'],['off','Tanpa timer']],'auto',function(v){tmode=v;$('tminw').classList.toggle('hide',v!=='total')});
+chips('chk',[[true,'Boleh'],['auto','Otomatis'],[false,'Tidak boleh']],true,function(v){canChk=v});
+chips('snd',[[true,'Nyala'],[false,'Mati']],true,function(v){sOn=v});
+
+function show(id){['setup','quiz','res','study'].forEach(function(s){$(s).classList.toggle('hide',s!==id)})}
+function build(){
+  if(pending){qs=pending;pending=null;return}
+  subj=sel.value;
+  var np=Math.max(0,Math.min(40,parseInt($('nPG').value,10)||0)),ne=Math.max(0,Math.min(15,parseInt($('nUR').value,10)||0));
+  if(np+ne===0)np=10;
+  var g=Math.max(0,Math.min(11,grade+diff)),t=g<3?0:g<6?1:g<9?2:3,pool=[],ep=[],main,ex;
+  function gen(f,n){var a=[],seen={},c=0,x;while(a.length<n&&c++<n*30){x=f(g);if(!seen[x.q]&&!past(x.q)){seen[x.q]=1;a.push(x)}}c=0;while(a.length<n&&c++<n*10){x=f(g);if(!seen[x.q]){seen[x.q]=1;a.push(x)}}return a}
+  function bank(k,x,u){return u?[PU(U[k][x])].concat(facts(k,x,12,1)):P(B[k][x]).concat(facts(k,x,14,0))}
+  function tiers(k,u){var a=[];[t,t-1,t+1,t-2,t+2,t-3,t+3].forEach(function(x){if(x>=0&&x<4)a=a.concat(fresh(bank(k,x,u)))});return a}
+  function uniq(a){var s={};return a.filter(function(x){if(s[x.q])return false;s[x.q]=1;return true})}
+  var keys=S.filter(function(s){return s[0]!=='all'&&s[0]!=='mat'&&ok(s[0])}).map(function(s){return s[0]});
+  if(subj==='all'){
+    main=[];ex=[];
+    var per=Math.ceil(np/(keys.length+1))+1,perE=Math.ceil(ne/(keys.length+1))+1;
+    keys.forEach(function(k){main=main.concat(fresh(bank(k,t,0)).slice(0,per));ex=ex.concat(fresh(bank(k,t,1)).slice(0,perE))});
+    pool=fresh(main.concat(gen(mg,Math.ceil(np/4)+2)));ep=fresh(ex.concat(gen(mgU,Math.ceil(ne/4)+1)));
+    keys.forEach(function(k){pool=pool.concat(tiers(k,0));ep=ep.concat(tiers(k,1))});
+  }else if(subj==='mat'){pool=gen(mg,np);ep=gen(mgU,ne)}
+  else{pool=tiers(subj,0);ep=tiers(subj,1)}
+  qs=shuf(uniq(pool).slice(0,np)).map(prep).concat(shuf(uniq(ep).slice(0,ne)));
+  remember();
+}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
+function start(){
+  build();cur=0;paused=false;$('pause').textContent='Jeda';$('qbody').classList.remove('hide');
+  left=tmode==='off'?-1:tmode==='total'?Math.max(1,parseInt($('tmin').value,10)||15)*60:qs.reduce(function(s,q){return s+(q.e?180:60)},0);
+  $('pause').classList.toggle('hide',left<0);show('quiz');render();
+  clearInterval(tm);tick();tm=setInterval(tick,1000);
+}
+function tick(){
+  var t=$('time');
+  if(left<0){t.textContent='∞';t.classList.remove('low');return}
+  if(paused)return;
+  t.textContent=fmt(left);t.classList.toggle('low',left<=30);
+  if(left<=0){finish();return}left--;
+}
+function render(){
+  var q=qs[cur];
+  $('info').textContent='Soal '+(cur+1)+' dari '+qs.length+(q.e?' (uraian)':'');
+  $('qt').textContent=q.q;
+  var box=$('opts');box.innerHTML='';
+  if(q.e){var ta=document.createElement('textarea');ta.value=q.u;ta.placeholder='Tulis jawabanmu di sini…';ta.setAttribute('aria-label','Jawaban uraian');ta.readOnly=!!q.c;
+    ta.oninput=function(){q.u=ta.value;var dd=$('dots').children[cur];if(dd)dd.classList.toggle('done',!!q.u.trim())};box.appendChild(ta)}
+  else q.o.forEach(function(o,i){
+    var b=document.createElement('button');b.className='opt'+(q.c?(i===q.a?' ok':(q.u===i?' no':'')):(q.u===i?' sel':''));
+    b.textContent=String.fromCharCode(65+i)+'. '+o;
+    b.onclick=function(){if(q.c)return;q.u=i;if(canChk==='auto'){q.c=1;judge(q)}render()};box.appendChild(b);
+  });
+  $('chkb').classList.toggle('hide',!canChk||!!q.c||(canChk==='auto'&&!q.e));
+  var fb=$('fb');fb.classList.toggle('hide',!q.c);
+  if(q.c)fb.textContent=q.e?'Nilai perkiraan: '+Math.round(frac(q)*100)+'%. Contoh jawaban: '+q.m:(q.u<0?'Belum dijawab. Jawaban benar: '+q.o[q.a]:q.u===q.a?'Benar!':'Kurang tepat. Jawaban benar: '+q.o[q.a]);
+  $('prev').disabled=cur===0;
+  $('next').textContent=cur===qs.length-1?'Selesai':'Lanjut';
+  var d=$('dots');d.innerHTML='';
+  qs.forEach(function(x,i){
+    var b=document.createElement('button');b.className='dot'+((x.e?x.u.trim():x.u>=0)?' done':'')+(i===cur?' now':'');
+    b.textContent=i+1;b.setAttribute('aria-label','Soal '+(i+1));
+    b.onclick=function(){cur=i;render()};d.appendChild(b);
+  });
+}
+function finish(){
+  clearInterval(tm);
+  var ok=0,no=0,bl=0,pt=0,tot=0;
+  qs.forEach(function(q){var f;if(q.e){f=frac(q);q.f=f;if(!q.u.trim())bl++;else if(f>=1)ok++;else if(f>0)pt++;else no++}else{f=q.u===q.a?1:0;if(q.u<0)bl++;else if(f)ok++;else no++}tot+=f});
+  var sc=Math.round(tot/qs.length*100);
+  $('sc').textContent=sc;
+  var pr=sc>=85?'Sangat baik!':sc>=70?'Baik, pertahankan!':sc>=50?'Cukup, ayo belajar lagi.':'Perlu belajar lagi, semangat!';
+  $('sm').textContent='Benar '+ok+(pt?' · Sebagian '+pt:'')+' · Salah '+no+' · Kosong '+bl+'. '+pr;
+  var rv=$('rv');rv.innerHTML='';
+  qs.forEach(function(q,i){
+    var d=document.createElement('div');d.className='rv';
+    var good=q.e?q.f>=1:q.u===q.a;
+    var h=document.createElement('div');
+    var m=document.createElement('b');m.className=good?'ok':'no';m.textContent=good?'✔ ':(q.e&&q.f>0?'◐ ':'✖ ');
+    h.appendChild(m);h.appendChild(document.createTextNode((i+1)+'. '+q.q));
+    var s=document.createElement('small');
+    s.textContent=q.e?'Jawabanmu: '+(q.u.trim()||'(kosong)')+'. Nilai: '+Math.round(q.f*100)+'%. Contoh jawaban: '+q.m:(good?'Jawabanmu benar: '+q.o[q.a]:'Jawabanmu: '+(q.u<0?'(kosong)':q.o[q.u])+'. Yang benar: '+q.o[q.a]);
+    d.appendChild(h);d.appendChild(s);rv.appendChild(d);
+  });
+  show('res');window.scrollTo(0,0);
+}
+$('start').onclick=start;
+$('learn').onclick=study;
+/* Soal otomatis dari teks yang ditempel (tanpa internet): kalimat dilubangi, pilihan diambil dari istilah lain di teks */
+var STOP=' yang dan atau dari untuk pada adalah dengan dalam akan juga sebagai karena oleh saat jika maka agar bisa dapat lebih sangat telah sudah tidak bukan ini itu para suatu antara setiap semua tetapi sehingga serta seperti hingga secara bagi merupakan disebut memiliki ialah yaitu yakni tersebut dimana ketika sebuah banyak berbagai'.split(' ');
+function textQ(txt,np,ne){
+  var raw=txt.split(String.fromCharCode(10)).join('. ').split('!').join('.').split('?').join('.').split('. ').map(function(x){x=x.trim();return x.charAt(x.length-1)==='.'?x.slice(0,-1):x}).filter(function(x){var n=x.split(' ').length;return n>=5&&n<=40});
+  function clean(w){return w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'')}
+  var items=[],uq=[];
+  raw.forEach(function(s){
+    var ws=s.split(' '),best=-1,sc=-1;
+    ws.forEach(function(w,i){var c=clean(w);if(!c)return;var num=/^[0-9]/.test(c);if(!num&&(c.length<5||STOP.indexOf(c.toLowerCase())>=0))return;var v=c.length+(num?20:0)+(i>0&&/^[A-Z]/.test(c)?10:0);if(v>sc){sc=v;best=i}});
+    if(best<0)return;
+    var t=clean(ws[best]),m=ws.slice();m[best]=m[best].replace(t,'_____');
+    items.push({s:s,t:t,m:m.join(' ')});if(uq.indexOf(t)<0)uq.push(t);
+  });
+  function dis(t){var num=/^[0-9]/.test(t),a=shuf(uq.filter(function(p){return p!==t&&/^[0-9]/.test(p)===num}));if(a.length<3)a=a.concat(shuf(uq.filter(function(p){return p!==t&&a.indexOf(p)<0})));return a.slice(0,3)}
+  items=shuf(items);var out=[],k=0;
+  while(out.length<np&&k<items.length){var it=items[k++],d=dis(it.t);if(d.length>=2)out.push(prep({q:'Lengkapi kalimat berikut: '+it.m+'.',o:[it.t].concat(d)}))}
+  for(var j=0;j<ne&&items.length;j++){var u=items[(k+j)%items.length];out.push({e:1,ex:/^[0-9]/.test(u.t)?1:0,q:'Isilah bagian yang kosong: '+u.m+'.',kw:[u.t],m:'Kalimat lengkap: '+u.s+'.',u:''})}
+  return out;
+}
+$('tgo').onclick=function(){
+  var np=Math.max(0,Math.min(40,parseInt($('nPG').value,10)||0)),ne=Math.max(0,Math.min(15,parseInt($('nUR').value,10)||0));
+  if(np+ne===0)np=10;
+  var out=textQ($('mtext').value,np,ne);
+  if(!out.length){$('tmsg').textContent='Teks terlalu pendek. Tempel beberapa kalimat lengkap (tiap kalimat minimal 5 kata).';return}
+  $('tmsg').textContent='';pending=out;start();
+};
+var pf=[];
+function showPhotos(){var box=$('pprev');box.innerHTML='';pf.forEach(function(x,i){var im=document.createElement('img');im.src=URL.createObjectURL(x);im.alt='Foto '+(i+1);im.style.cssText='width:72px;height:72px;object-fit:cover;border-radius:8px;border:2px solid var(--line)';box.appendChild(im)});$('pgo').classList.toggle('hide',!pf.length);$('pmsg').textContent=pf.length?pf.length+' foto siap diproses (maksimal 4).':''}
+function addPhotos(inp){var f=Array.prototype.slice.call(inp.files);inp.value='';f.forEach(function(x){if(pf.length<4&&/^image/.test(x.type||'image'))pf.push(x)});showPhotos()}
+$('pup').onclick=function(){$('photo').click()};
+$('pcam').onclick=function(){$('photoCam').click()};
+$('photo').onchange=function(){addPhotos(this)};
+$('photoCam').onchange=function(){addPhotos(this)};
+$('pgo').onclick=function(){photoQ(pf.slice())};
+$('stq').onclick=start;
+$('stb2').onclick=function(){show('setup')};
+$('chkb').onclick=function(){var q=qs[cur];q.c=1;judge(q);render()};
+$('pause').onclick=function(){if(left<0)return;paused=!paused;this.textContent=paused?'Lanjutkan':'Jeda';$('qbody').classList.toggle('hide',paused)};
+$('prev').onclick=function(){if(cur>0){cur--;render()}};
+$('next').onclick=function(){
+  if(cur<qs.length-1){cur++;render()}
+  else finish();
+};
+$('again').onclick=start;
+$('home').onclick=function(){show('setup')};
+})();
+</script>
+</body>
+</html>
